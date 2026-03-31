@@ -5,9 +5,21 @@ import type { StrandsAdapter } from '../types.js';
 import type { RawRequest } from './schema.js';
 
 import { AppError, ERROR_CODE, HTTP_STATUS } from '../../errors.js';
-import { circularSafeReplacer } from '../../helpers.js';
 import { SSEWriter } from '../../sse/writer.js';
 import { RawRequestSchema } from './schema.js';
+
+function circularSafeReplacer() {
+  const seen = new WeakSet();
+  return (_key: string, value: unknown) => {
+    if (typeof value === 'object' && value !== null) {
+      if (seen.has(value)) {
+        return undefined;
+      }
+      seen.add(value);
+    }
+    return value;
+  };
+}
 
 export function createRawExpressHandler(
   adapter: StrandsAdapter<RawRequest, RawStreamEvent>,
