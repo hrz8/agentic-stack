@@ -1,0 +1,23 @@
+{
+  "mcpServers": {
+    "copilotKit": {
+      "type": "sse",
+      "url": "https://mcp.copilotkit.ai/sse"
+    },
+    "playwright": {
+      "type": "stdio",
+      "command": "npx",
+      "args": [
+        "@playwright/mcp@latest"
+      ],
+      "env": {}
+    },
+    "strands-agents": {
+      "type": "stdio",
+      "command": "uvx",
+      "args": [
+        "strands-agents-mcp-server"
+      ]
+    }
+  }
+}
