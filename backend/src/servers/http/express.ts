@@ -46,6 +46,8 @@ app.get('/ping', (_req, res) => {
 const runtime = new CopilotRuntime({
   agents: {
     weatherAgent: new AgentCoreHttpAgent({ url: AGUI_AGENT_URL }),
+    // if deployed the agent in bedrock agentcore can use this url
+    // `https://bedrock-agentcore.${region}.amazonaws.com/runtimes/${encodedArn}/invocations?qualifier=DEFAULT`,
   },
   runner: new InMemoryAgentRunner(),
 });

@@ -1,4 +1,4 @@
-import type { JSONValue } from '@strands-agents/sdk';
+import type { ConvertTemperatureResult, LocationResult, WeatherForecastResult } from './weatherTypes.js';
 
 import { tool } from '@strands-agents/sdk';
 import { z } from 'zod';
@@ -12,16 +12,17 @@ export const getLocationTool = tool({
   inputSchema: z.object({
     query: z.string().describe('Location to resolve — city name, state, country, or US zip code'),
   }),
-  callback: async (input): Promise<JSONValue> => {
+  callback: async (input): Promise<LocationResult | string> => {
     try {
       const location = await geocode(input.query);
-      return {
+      const result: LocationResult = {
         name: location.name,
         country: location.country,
         latitude: location.latitude,
         longitude: location.longitude,
         timezone: location.timezone,
       };
+      return result;
     } catch (err) {
       if (err instanceof AppError) {
         return `[${err.code}] ${err.message}`;
@@ -38,13 +39,25 @@ export const convertTemperatureTool = tool({
     value: z.number().describe('The temperature value to convert'),
     from: z.enum(['celsius', 'fahrenheit']).describe('The source unit'),
   }),
-  callback: (input): JSONValue => {
+  callback: (input): ConvertTemperatureResult => {
     if (input.from === 'celsius') {
       const fahrenheit = Math.round((input.value * 9 / 5 + 32) * 100) / 100;
-      return { input: input.value, from: input.from, result: fahrenheit, to: 'fahrenheit' };
+      const result: ConvertTemperatureResult = {
+        input: input.value,
+        from: input.from,
+        result: fahrenheit,
+        to: 'fahrenheit',
+      };
+      return result;
     }
     const celsius = Math.round(((input.value - 32) * 5 / 9) * 100) / 100;
-    return { input: input.value, from: input.from, result: celsius, to: 'celsius' };
+    const result: ConvertTemperatureResult = {
+      input: input.value,
+      from: input.from,
+      result: celsius,
+      to: 'celsius',
+    };
+    return result;
   },
 });
 
@@ -60,23 +73,22 @@ export const getWeatherForecastTool = tool({
     date: z.string().optional().describe('Date to fetch the forecast for in YYYY-MM-DD format (e.g. "2026-03-30"). Omit for today.'),
     period: z.enum(['morning', 'afternoon', 'evening', 'night']).optional().describe('Time of day to filter the forecast (morning 6-12, afternoon 12-18, evening 18-24, night 0-6). Omit for full day.'),
   }),
-  callback: async (input): Promise<JSONValue> => {
+  callback: async (input): Promise<WeatherForecastResult | string> => {
     try {
       const { period, date, ...location } = input;
       const forecast = await getWeatherForecast(location, period, date);
 
-      return {
+      const result: WeatherForecastResult = {
         location: forecast.location.name,
         coordinates: {
           latitude: forecast.location.latitude,
           longitude: forecast.location.longitude,
         },
         current: { ...forecast.current },
-        ...(period
-          ? { period, hourly: forecast.hourly.map(h => ({ ...h })) }
-          : { hourly: forecast.hourly.map(h => ({ ...h })) }
-        ),
+        hourly: forecast.hourly.map(h => ({ ...h })),
+        ...(period ? { period } : {}),
       };
+      return result;
     } catch (err) {
       if (err instanceof AppError) {
         return `[${err.code}] ${err.message}`;
