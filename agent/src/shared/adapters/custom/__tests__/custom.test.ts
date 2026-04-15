@@ -52,7 +52,7 @@ function lifecycleEvent(eventType: string): AgentStreamEvent {
 let mockStream: (...args: unknown[]) => AsyncGenerator<AgentStreamEvent>;
 
 function createMockAgentFactory() {
-  return vi.fn((_messages?: MessageData[]) => ({
+  return vi.fn((_options?: { messages?: MessageData[]; plugins?: unknown[] }) => ({
     stream: (...args: unknown[]) => mockStream(...args),
   }) as unknown as Agent);
 }
@@ -172,14 +172,16 @@ describe('customAdapter', () => {
         ],
       })));
 
-      expect(factory).toHaveBeenCalledWith([
-        { role: 'user', content: [{ text: 'weather in NYC' }] },
-        { role: 'assistant', content: [{ text: 'NYC is 72°F' }] },
-      ]);
+      expect(factory).toHaveBeenCalledWith({
+        messages: [
+          { role: 'user', content: [{ text: 'weather in NYC' }] },
+          { role: 'assistant', content: [{ text: 'NYC is 72°F' }] },
+        ],
+      });
       expect(mockStream).toHaveBeenCalledWith('what about tomorrow?');
     });
 
-    it('should pass undefined when there are no prior messages', async () => {
+    it('should pass undefined messages when there are no prior messages', async () => {
       setMockStreamEvents([]);
       const factory = createMockAgentFactory();
 
@@ -188,7 +190,7 @@ describe('customAdapter', () => {
         messages: [{ role: 'user', content: 'hello' }],
       })));
 
-      expect(factory).toHaveBeenCalledWith(undefined);
+      expect(factory).toHaveBeenCalledWith({ messages: undefined });
     });
 
     it('should create a new agent for each run() call', async () => {
@@ -215,7 +217,7 @@ describe('customAdapter', () => {
         messages: [{ role: 'user', content: 'hello' }],
       })));
 
-      expect(factory).toHaveBeenCalledWith();
+      expect(factory).toHaveBeenCalledWith({ plugins: undefined });
       expect(mockStream).toHaveBeenCalledWith('hello');
     });
 

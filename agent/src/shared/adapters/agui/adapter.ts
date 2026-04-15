@@ -1,5 +1,5 @@
 import type { AGUIEvent, RunAgentInput } from '@ag-ui/core';
-import type { Agent, AgentStreamEvent, Model, SystemPrompt, ToolList } from '@strands-agents/sdk';
+import type { Agent, AgentStreamEvent, Model, Plugin, SystemPrompt, ToolList } from '@strands-agents/sdk';
 import type { StrandsAgentConfig, ToolCallContext, ToolResultContext } from './config.js';
 
 import { randomUUID } from 'node:crypto';
@@ -16,11 +16,14 @@ type ToolCallEntry = {
   input: unknown;
 };
 
+export type PluginFactory = (threadId: string) => Plugin[];
+
 type StrandsAguiAdapterOptions = {
   agent: Agent;
   name: string;
   description?: string;
   config?: StrandsAgentConfig;
+  pluginFactory?: PluginFactory;
 };
 
 export class StrandsAguiAdapter {
@@ -31,19 +34,21 @@ export class StrandsAguiAdapter {
   private readonly _templateAgent: Agent;
   private readonly _agentsByThread = new Map<string, Agent>();
   private readonly _proxyToolNamesByThread = new Map<string, Set<string>>();
+  private readonly _pluginFactory?: PluginFactory;
   private _templateAgentUsed = false;
 
   readonly name: string;
   readonly description: string;
 
   constructor(options: StrandsAguiAdapterOptions) {
-    const { agent, name, description, config } = options;
+    const { agent, name, description, config, pluginFactory } = options;
 
     this._model = agent.model;
     this._systemPrompt = agent.systemPrompt;
     this._tools = agent.toolRegistry.list();
     this._config = config ?? {};
     this._templateAgent = agent;
+    this._pluginFactory = pluginFactory;
     this.name = name;
     this.description = description ?? '';
   }
@@ -180,8 +185,17 @@ export class StrandsAguiAdapter {
   private _getOrCreateAgent(threadId: string): Agent {
     let agent = this._agentsByThread.get(threadId);
     if (!agent) {
-      // Reuse template agent for the first thread to preserve its configuration
-      if (!this._templateAgentUsed) {
+      if (this._pluginFactory) {
+        // When plugins are per-thread (e.g. session manager), always create fresh agents
+        // so each thread gets its own plugin instances with the correct sessionId.
+        agent = new StrandsAgent({
+          model: this._model,
+          systemPrompt: this._systemPrompt,
+          tools: this._tools,
+          plugins: this._pluginFactory(threadId),
+        });
+      } else if (!this._templateAgentUsed) {
+        // Reuse template agent for the first thread to preserve its configuration
         agent = this._templateAgent;
         this._templateAgentUsed = true;
       } else {

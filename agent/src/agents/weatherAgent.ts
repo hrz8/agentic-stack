@@ -1,6 +1,6 @@
-import type { MessageData } from '@strands-agents/sdk';
-import { Agent, BedrockModel } from '@strands-agents/sdk';
+import type { CreateAgentOptions } from './types.js';
 
+import { Agent, BedrockModel } from '@strands-agents/sdk';
 import { AWS_REGION } from '../shared/config.js';
 import { getCurrentDatetimeTool } from '../tools/datetime.js';
 import {
@@ -25,7 +25,7 @@ If the user asks about anything unrelated to weather (e.g. coding, trivia, recip
 6. Keep responses concise.`;
 
 /** Strands agent — for AgentCore / AG-UI protocol deployment */
-export function createWeatherAgent(messages?: MessageData[]): Agent {
+export function createWeatherAgent(options?: CreateAgentOptions): Agent {
   return new Agent({
     model: new BedrockModel({
       region: AWS_REGION,
@@ -40,7 +40,8 @@ export function createWeatherAgent(messages?: MessageData[]): Agent {
       convertTemperatureTool,
       getCurrentDatetimeTool,
     ],
-    messages,
+    messages: options?.messages,
+    plugins: options?.plugins,
     printer: true,
   });
 }

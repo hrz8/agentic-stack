@@ -6,11 +6,29 @@ dotenv.config({ quiet: true });
 const configSchema = z.object({
   AWS_REGION: z.string(),
   AWS_ACCOUNT_ID: z.string(),
-  AGUI_AGENT_URL: z.string(),
-});
+  WEATHER_AGENT_URL: z.string().optional(),
+  WEATHER_AGENT_ARN: z.string().optional(),
+  RUNNER_TYPE: z.enum(['sqlite', 'dynamodb']).default('sqlite'),
+  THREAD_TABLE_NAME: z.string().optional(),
+  SQLITE_DB_PATH: z.string().default('.data/copilot-threads.db'),
+}).refine(
+  data => data.WEATHER_AGENT_URL || data.WEATHER_AGENT_ARN,
+  { message: 'Either WEATHER_AGENT_URL or WEATHER_AGENT_ARN must be set' },
+).refine(
+  data => data.RUNNER_TYPE !== 'dynamodb' || data.THREAD_TABLE_NAME,
+  { message: 'THREAD_TABLE_NAME is required when RUNNER_TYPE is dynamodb' },
+);
 
-export const {
-  AWS_REGION,
-  AWS_ACCOUNT_ID,
-  AGUI_AGENT_URL,
-} = Object.freeze(configSchema.parse(process.env));
+const config = configSchema.parse(process.env);
+
+export const { AWS_REGION, AWS_ACCOUNT_ID, RUNNER_TYPE, THREAD_TABLE_NAME, SQLITE_DB_PATH } = config;
+
+export const WEATHER_AGENT_URL = resolveAgentUrl(config.WEATHER_AGENT_URL, config.WEATHER_AGENT_ARN);
+
+export function resolveAgentUrl(url?: string, arn?: string): string {
+  if (url) {
+    return url;
+  }
+
+  return `https://bedrock-agentcore.${AWS_REGION}.amazonaws.com/runtimes/${encodeURIComponent(arn!)}/invocations?qualifier=DEFAULT`;
+}

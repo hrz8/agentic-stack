@@ -18,7 +18,13 @@
   },
   "dependencies": {
     "@ag-ui/client": "^0.0.48",
+    "@aws-crypto/sha256-js": "^5.2.0",
+    "@aws-sdk/client-dynamodb": "^3.1021.0",
+    "@aws-sdk/credential-providers": "^3.1018.0",
+    "@aws-sdk/lib-dynamodb": "^3.1021.0",
     "@copilotkit/runtime": "^1.54.1",
+    "@smithy/signature-v4": "^5.3.12",
+    "better-sqlite3": "^12.8.0",
     "cors": "^2.8.6",
     "dotenv": "^17.3.1",
     "express": "^5.2.1",
@@ -26,6 +32,7 @@
   },
   "devDependencies": {
     "@antfu/eslint-config": "^7.7.3",
+    "@types/better-sqlite3": "^7.6.13",
     "@types/cors": "^2.8.19",
     "@types/express": "^5.0.6",
     "@types/node": "^25.5.0",

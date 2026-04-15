@@ -1,25 +1,13 @@
-import type { RunAgentInput } from '@ag-ui/client';
-
 import { randomUUID } from 'node:crypto';
-import { HttpAgent } from '@ag-ui/client';
-import { CopilotRuntime, InMemoryAgentRunner } from '@copilotkit/runtime/v2';
+import { CopilotRuntime } from '@copilotkit/runtime/v2';
 import { createCopilotEndpointSingleRouteExpress } from '@copilotkitnext/runtime/express';
 import cors from 'cors';
 import express from 'express';
 
-import { AGUI_AGENT_URL } from '../../shared/config.js';
+import { AgentCoreHttpAgent } from '../../shared/agent.js';
+import { WEATHER_AGENT_URL } from '../../shared/config.js';
 import { AppError, ERROR_CODE, HTTP_STATUS } from '../../shared/errors.js';
-
-class AgentCoreHttpAgent extends HttpAgent {
-  protected requestInit(input: RunAgentInput): RequestInit {
-    const init = super.requestInit(input);
-    const headers = new Headers(init.headers);
-    // TODO: using threadId (AGUI) as runtimeSessionId (Agentcore) is current workaround now even is not enforce to do so
-    //  later we will distinguish the userId and threadId where each user can have multiple threads
-    headers.set('X-Amzn-Bedrock-AgentCore-Runtime-Session-Id', input.threadId || 'default');
-    return { ...init, headers };
-  }
-}
+import { createRunner } from '../../shared/runners/index.js';
 
 const app = express();
 
@@ -45,16 +33,16 @@ app.get('/ping', (_req, res) => {
 
 const runtime = new CopilotRuntime({
   agents: {
-    weatherAgent: new AgentCoreHttpAgent({ url: AGUI_AGENT_URL }),
+    weatherAgent: new AgentCoreHttpAgent({ url: WEATHER_AGENT_URL }),
     // if deployed the agent in bedrock agentcore can use this url
     // `https://bedrock-agentcore.${region}.amazonaws.com/runtimes/${encodedArn}/invocations?qualifier=DEFAULT`,
   },
-  runner: new InMemoryAgentRunner(),
+  runner: createRunner(),
 });
 
-app.post('/copilotkit', createCopilotEndpointSingleRouteExpress({
+app.post('/chat', createCopilotEndpointSingleRouteExpress({
   runtime,
-  basePath: '/copilotkit',
+  basePath: '/chat',
 }));
 
 app.use((_req, res) => {
@@ -70,6 +58,17 @@ app.use((
   res: express.Response,
   _next: express.NextFunction,
 ) => {
+  // SSE premature close — expected when CopilotKit disconnects after connect()
+  const code = (err as { code?: string })?.code;
+  if (code === 'ERR_STREAM_PREMATURE_CLOSE') {
+    return;
+  }
+
+  // Headers already sent (SSE stream in progress) — can't send error response
+  if (res.headersSent) {
+    return;
+  }
+
   if (err instanceof AppError) {
     return res.status(err.statusCode).json({
       code: err.code,

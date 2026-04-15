@@ -1,0 +1,9 @@
+**/cdk.out
+**/node_modules
+**/dist
+**/.git
+**/.env
+**/recover.log
+frontend
+backend
+infra

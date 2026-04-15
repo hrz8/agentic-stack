@@ -3,9 +3,11 @@ import { Outlet, createRootRoute } from '@tanstack/react-router';
 import { CopilotKitProvider, CopilotPopup, CopilotChatConfigurationProvider, useConfigureSuggestions } from '@copilotkit/react-core/v2';
 import '@copilotkit/react-ui/v2/styles.css';
 
-import Header from '../components/Header';
-import Footer from '../components/Footer';
 import { ChatToolRenderers } from '../components/ChatToolRenderers';
+import Footer from '../components/Footer';
+import Header from '../components/Header';
+import { ThreadDebugBar } from '../components/ThreadDebugBar';
+import { useThread } from '../hooks/useThread';
 
 export const Route = createRootRoute({
   component: RootComponent,
@@ -57,6 +59,7 @@ function useInertInput(active: boolean) {
 
 function RootComponent() {
   const [waitingForHitl, setWaitingForHitl] = useState(false);
+  const { threadId, newThread } = useThread();
 
   const handleHitlStateChange = useCallback((waiting: boolean) => {
     setWaitingForHitl(waiting);
@@ -64,27 +67,33 @@ function RootComponent() {
 
   useInertInput(waitingForHitl);
 
+  // key={threadId} remounts CopilotKitProvider entirely — resets messages,
+  // internal state, and generates a fresh CopilotKit threadId.
   return (
-    <CopilotKitProvider
-      runtimeUrl="http://localhost:3400/copilotkit"
-      showDevConsole={false}
-      useSingleEndpoint={true}
-    >
-      <CopilotChatConfigurationProvider isModalDefaultOpen={false}>
-        <Header />
-        <Outlet />
-        <Footer />
-        <ChatToolRenderers onHitlStateChange={handleHitlStateChange} />
-        <ChatSuggestions />
-        <CopilotPopup
-          agentId='weatherAgent'
-          messageView={{ reasoningMessage: 'hidden' }}
-          labels={{
-            modalHeaderTitle: 'TWAI Assistant',
-            welcomeMessageText: 'Hi! Ask me anything, or check the weather for any city.',
-          }}
-        />
-      </CopilotChatConfigurationProvider>
-    </CopilotKitProvider>
+    <>
+      <ThreadDebugBar threadId={threadId} onNewThread={newThread} />
+      <CopilotKitProvider
+        key={threadId}
+        runtimeUrl="http://localhost:3400/chat"
+        showDevConsole={false}
+        useSingleEndpoint={true}
+      >
+        <CopilotChatConfigurationProvider threadId={threadId} isModalDefaultOpen={false}>
+          <Header />
+          <Outlet />
+          <Footer />
+          <ChatToolRenderers onHitlStateChange={handleHitlStateChange} />
+          <ChatSuggestions />
+          <CopilotPopup
+            agentId='weatherAgent'
+            messageView={{ reasoningMessage: 'hidden' }}
+            labels={{
+              modalHeaderTitle: 'TWAI Assistant',
+              welcomeMessageText: 'Hi! Ask me anything, or check the weather for any city.',
+            }}
+          />
+        </CopilotChatConfigurationProvider>
+      </CopilotKitProvider>
+    </>
   );
 }

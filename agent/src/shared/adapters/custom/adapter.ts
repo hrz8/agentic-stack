@@ -1,21 +1,29 @@
-import type { Agent, AgentStreamEvent, MessageData } from '@strands-agents/sdk';
+import type { Agent, AgentStreamEvent } from '@strands-agents/sdk';
 
+import type { CreateAgentOptions } from '../../../agents/types.js';
 import type { ChatSSEEvent } from '../../sse/types.js';
 import type { StrandsAdapter } from '../types.js';
-import type { ChatRequest } from './schema.js';
 
+import type { ChatRequest } from './schema.js';
+import { AgentCoreMemorySessionManager } from '../../memory/index.js';
 import { convertChatMessagesToStrandsMessages } from '../converter.js';
 
 type CustomAdapterOptions = {
-  createAgent: (messages?: MessageData[]) => Agent;
+  createAgent: (options?: CreateAgentOptions) => Agent;
+  memoryId?: string;
+  memoryRegion?: string;
 };
 
 export class CustomAdapter implements StrandsAdapter<ChatRequest, ChatSSEEvent> {
-  private readonly _createAgent: (messages?: MessageData[]) => Agent;
+  private readonly _createAgent: (options?: CreateAgentOptions) => Agent;
   private readonly _agentsByThread = new Map<string, Agent>();
+  private readonly _memoryId?: string;
+  private readonly _memoryRegion?: string;
 
   constructor(options: CustomAdapterOptions) {
     this._createAgent = options.createAgent;
+    this._memoryId = options.memoryId;
+    this._memoryRegion = options.memoryRegion;
   }
 
   async* run(input: ChatRequest): AsyncGenerator<ChatSSEEvent, void, undefined> {
@@ -78,15 +86,30 @@ export class CustomAdapter implements StrandsAdapter<ChatRequest, ChatSSEEvent> 
     if (input.threadId) {
       let agent = this._agentsByThread.get(input.threadId);
       if (!agent) {
-        agent = this._createAgent();
+        const plugins = this._memoryId
+          ? [new AgentCoreMemorySessionManager(
+              {
+                memoryId: this._memoryId,
+                // TODO: replace with authenticated user identity (e.g. Cognito identityId)
+                // when auth is implemented. Using threadId as actorId isolates LTM per-thread
+                // to prevent cross-user memory leakage.
+                actorId: input.threadId,
+                sessionId: input.threadId,
+              },
+              {
+                region: this._memoryRegion ?? process.env.AWS_REGION ?? 'us-east-1',
+              },
+            )]
+          : undefined;
+        agent = this._createAgent({ plugins });
         this._agentsByThread.set(input.threadId, agent);
       }
       return agent;
     }
 
     const priorMessages = input.messages.slice(0, input.messages.lastIndexOf(lastUserMessage));
-    return this._createAgent(
-      priorMessages.length > 0 ? convertChatMessagesToStrandsMessages(priorMessages) : undefined,
-    );
+    return this._createAgent({
+      messages: priorMessages.length > 0 ? convertChatMessagesToStrandsMessages(priorMessages) : undefined,
+    });
   }
 }

@@ -1,4 +1,5 @@
 export { StrandsAguiAdapter } from './adapter.js';
+export type { PluginFactory } from './adapter.js';
 export { createProxyTool, isProxyTool, syncProxyTools } from './clientProxyTool.js';
 export type {
   PredictStateMapping,
