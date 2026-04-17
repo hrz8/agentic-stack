@@ -1,51 +1,51 @@
 /**
- * Thread ID persistence — framework-agnostic.
- *
- * Designed to work in:
- * - Standalone React app (localStorage)
- * - Embeddable JS widget on client sites (namespaced localStorage)
- * - Future: iframe-based widget (postMessage bridge)
+ * Thread + actor ID persistence — framework-agnostic.
  *
  * Usage:
  *   const store = createThreadStore({ namespace: 'twai' });
- *   store.getThreadId();              // read or generate
- *   store.setThreadId('abc');         // persist
- *   store.clear();                    // reset
+ *   store.getThreadId();
+ *   store.getActorId();
+ *   store.setActorId('user-123');
+ *   store.clear();   // resets thread + actor
  */
 
 export type ThreadStore = {
   getThreadId: () => string;
   setThreadId: (id: string) => void;
+  getActorId: () => string;
+  setActorId: (id: string) => void;
   clear: () => void;
 };
 
 export type ThreadStoreConfig = {
-  /** Namespace prefix for storage keys. Prevents collisions on client sites. */
   namespace?: string;
-  /** Custom storage backend. Defaults to localStorage. */
   storage?: Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
 };
 
 export function createThreadStore(config: ThreadStoreConfig = {}): ThreadStore {
   const { namespace = 'twai', storage = globalThis.localStorage } = config;
-  const key = `${namespace}:threadId`;
+  const keys = {
+    threadId: `${namespace}:threadId`,
+    actorId: `${namespace}:actorId`,
+  };
+
+  function getOrGenerate(key: string): string {
+    let id = storage.getItem(key);
+    if (!id) {
+      id = crypto.randomUUID();
+      storage.setItem(key, id);
+    }
+    return id;
+  }
 
   return {
-    getThreadId() {
-      let id = storage.getItem(key);
-      if (!id) {
-        id = crypto.randomUUID();
-        storage.setItem(key, id);
-      }
-      return id;
-    },
-
-    setThreadId(id: string) {
-      storage.setItem(key, id);
-    },
-
+    getThreadId: () => getOrGenerate(keys.threadId),
+    setThreadId: (id: string) => storage.setItem(keys.threadId, id),
+    getActorId: () => getOrGenerate(keys.actorId),
+    setActorId: (id: string) => storage.setItem(keys.actorId, id),
     clear() {
-      storage.removeItem(key);
+      storage.removeItem(keys.threadId);
+      // actorId persists across thread resets — same user, new conversation
     },
   };
 }

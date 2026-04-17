@@ -8,6 +8,7 @@ import { SignatureV4 } from '@smithy/signature-v4';
 import { defer, switchMap } from 'rxjs';
 
 import { AWS_REGION } from './config.js';
+import { getActorId } from './context.js';
 
 const sigv4Signer = new SignatureV4({
   service: 'bedrock-agentcore',
@@ -20,20 +21,33 @@ export class AgentCoreHttpAgent extends HttpAgent {
   protected requestInit(input: RunAgentInput): RequestInit {
     const init = super.requestInit(input);
     const headers = new Headers(init.headers);
-    // TODO: using threadId (AGUI) as runtimeSessionId (Agentcore) is current workaround now even is not enforce to do so
-    //  later we will distinguish the userId and threadId where each user can have multiple threads
+    // runtimeSessionId = threadId: one microVM per conversation thread.
+    // This is intentional — actorId scopes memory, threadId scopes compute.
     headers.set('X-Amzn-Bedrock-AgentCore-Runtime-Session-Id', input.threadId || 'default');
     return { ...init, headers };
   }
 
+  private enrichInput(input: RunAgentInput): RunAgentInput {
+    const actorId = getActorId();
+    if (!actorId) {
+      return input;
+    }
+    return {
+      ...input,
+      forwardedProps: { ...input.forwardedProps, actorId },
+    };
+  }
+
   run(input: RunAgentInput): Observable<BaseEvent> {
+    const enriched = this.enrichInput(input);
+
     // Local agent — no signing needed
     if (this.url.startsWith('http://localhost')) {
-      return super.run(input);
+      return super.run(enriched);
     }
 
     const agentUrl = this.url;
-    const body = JSON.stringify(input);
+    const body = JSON.stringify(enriched);
 
     // AWS endpoint — sign with SigV4 then pipe through the same SSE parser
     return defer(async () => {

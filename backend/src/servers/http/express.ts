@@ -1,18 +1,22 @@
+import type { ActorResolver } from '../../shared/actorResolver/index.js';
+
 import { randomUUID } from 'node:crypto';
 import { CopilotRuntime } from '@copilotkit/runtime/v2';
 import { createCopilotEndpointSingleRouteExpress } from '@copilotkitnext/runtime/express';
 import cors from 'cors';
 import express from 'express';
 
+import { CognitoActorResolver, createResolver } from '../../shared/actorResolver/index.js';
 import { AgentCoreHttpAgent } from '../../shared/agent.js';
 import { WEATHER_AGENT_URL } from '../../shared/config.js';
+import { requestContext } from '../../shared/context.js';
 import { AppError, ERROR_CODE, HTTP_STATUS } from '../../shared/errors.js';
 import { createRunner } from '../../shared/runners/index.js';
 
 const app = express();
 
 app.use(express.json());
-app.use(cors());
+app.use(cors({ exposedHeaders: ['X-Identity-Id'] }));
 
 app.get('/', (_req, res) => {
   res.status(HTTP_STATUS.OK).send(`${Date.now()}_${randomUUID()}`);
@@ -40,10 +44,32 @@ const runtime = new CopilotRuntime({
   runner: createRunner(),
 });
 
-app.post('/chat', createCopilotEndpointSingleRouteExpress({
+const chatHandler = createCopilotEndpointSingleRouteExpress({
   runtime,
   basePath: '/chat',
-}));
+});
+
+function createChatRoute(resolver: ActorResolver | CognitoActorResolver) {
+  return async (req: express.Request, res: express.Response, next: express.NextFunction) => {
+    try {
+      const { actorId, identityId, isNewIdentity } = resolver instanceof CognitoActorResolver
+        ? await resolver.resolve(req)
+        : { actorId: resolver.resolve(req), identityId: undefined, isNewIdentity: false };
+
+      if (isNewIdentity && identityId) {
+        res.setHeader('X-Identity-Id', identityId);
+      }
+
+      requestContext.run({ actorId }, () => {
+        chatHandler(req, res, next);
+      });
+    } catch (err) {
+      next(err);
+    }
+  };
+}
+
+app.post('/chat', createChatRoute(createResolver()));
 
 app.use((_req, res) => {
   res.status(HTTP_STATUS.NOT_FOUND).json({

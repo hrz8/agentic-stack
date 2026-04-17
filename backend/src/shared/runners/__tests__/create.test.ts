@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 
-import { createRunner } from '../create.js';
 import { DynamoDbRunner } from '../dynamodb.js';
+import { createRunner } from '../factory.js';
 import { SqliteRunner } from '../sqlite.js';
 
 // ---------------------------------------------------------------------------

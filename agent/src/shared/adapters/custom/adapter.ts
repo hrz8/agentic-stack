@@ -90,10 +90,7 @@ export class CustomAdapter implements StrandsAdapter<ChatRequest, ChatSSEEvent> 
           ? [new AgentCoreMemorySessionManager(
               {
                 memoryId: this._memoryId,
-                // TODO: replace with authenticated user identity (e.g. Cognito identityId)
-                // when auth is implemented. Using threadId as actorId isolates LTM per-thread
-                // to prevent cross-user memory leakage.
-                actorId: input.threadId,
+                actorId: input.actorId || input.threadId,
                 sessionId: input.threadId,
               },
               {

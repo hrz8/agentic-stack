@@ -59,7 +59,7 @@ function useInertInput(active: boolean) {
 
 function RootComponent() {
   const [waitingForHitl, setWaitingForHitl] = useState(false);
-  const { threadId, newThread } = useThread();
+  const { threadId, actorId, setActorId, newThread } = useThread();
 
   const handleHitlStateChange = useCallback((waiting: boolean) => {
     setWaitingForHitl(waiting);
@@ -69,12 +69,19 @@ function RootComponent() {
 
   // key={threadId} remounts CopilotKitProvider entirely — resets messages,
   // internal state, and generates a fresh CopilotKit threadId.
+  // headers sends X-Actor-Id so the backend can resolve actorId from it.
   return (
     <>
-      <ThreadDebugBar threadId={threadId} onNewThread={newThread} />
+      <ThreadDebugBar
+        threadId={threadId}
+        actorId={actorId}
+        onNewThread={newThread}
+        onActorIdChange={setActorId}
+      />
       <CopilotKitProvider
         key={threadId}
         runtimeUrl="http://localhost:3400/chat"
+        headers={{ 'X-Actor-Id': actorId }}
         showDevConsole={false}
         useSingleEndpoint={true}
       >

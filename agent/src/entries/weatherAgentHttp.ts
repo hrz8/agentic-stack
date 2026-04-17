@@ -1,6 +1,6 @@
 import type { RunAgentInput } from '../shared/adapters/index.js';
 
-import { SimpleSpanProcessor } from '@opentelemetry/sdk-trace-base';
+import { BasicTracerProvider, SimpleSpanProcessor } from '@opentelemetry/sdk-trace-base';
 import { setupTracer } from '@strands-agents/sdk/telemetry';
 import { BedrockAgentCoreApp } from 'bedrock-agentcore/runtime';
 
@@ -19,11 +19,14 @@ import { JsonSpanExporter } from '../shared/telemetry.js';
 //   | filter otel = 1
 //   | filter traceId = "abc123..."
 //   | sort @timestamp asc
-const tracerProvider = setupTracer({
-  exporters: HAS_OTLP_ENDPOINT ? { otlp: true } : {},
-});
-if (!HAS_OTLP_ENDPOINT) {
-  tracerProvider.addSpanProcessor(new SimpleSpanProcessor(new JsonSpanExporter()));
+if (HAS_OTLP_ENDPOINT) {
+  setupTracer({ exporters: { otlp: true } });
+} else {
+  setupTracer({
+    provider: new BasicTracerProvider({
+      spanProcessors: [new SimpleSpanProcessor(new JsonSpanExporter())],
+    }),
+  });
 }
 
 function createCustomApp(): BedrockAgentCoreApp {
@@ -64,20 +67,21 @@ function createAguiApp(): BedrockAgentCoreApp {
     agent: createWeatherAgent(),
     name: 'weather_agent',
     description: 'Weather forecast agent with location and forecast tools',
-    // TODO: replace actorId with authenticated user identity (e.g. Cognito identityId)
-    // when auth is implemented. Using threadId as actorId isolates LTM per-thread
-    // to prevent cross-user memory leakage.
     pluginFactory: MEMORY_ID
-      ? threadId => [new AgentCoreMemorySessionManager(
-        {
-          memoryId: MEMORY_ID,
-          actorId: threadId,
-          sessionId: threadId,
-        },
-        {
-          region: AWS_REGION,
-        },
-      )]
+      ? (threadId, forwardedProps) => {
+          // actorId from backend auth (via forwardedProps) or fallback to threadId
+          const actorId = (forwardedProps?.actorId as string) || threadId;
+          return [new AgentCoreMemorySessionManager(
+            {
+              memoryId: MEMORY_ID,
+              actorId,
+              sessionId: threadId,
+            },
+            {
+              region: AWS_REGION,
+            },
+          )];
+        }
       : undefined,
   });
 

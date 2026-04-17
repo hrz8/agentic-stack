@@ -16,7 +16,7 @@ type ToolCallEntry = {
   input: unknown;
 };
 
-export type PluginFactory = (threadId: string) => Plugin[];
+export type PluginFactory = (threadId: string, forwardedProps?: Record<string, unknown>) => Plugin[];
 
 type StrandsAguiAdapterOptions = {
   agent: Agent;
@@ -55,7 +55,7 @@ export class StrandsAguiAdapter {
 
   async* run(input: RunAgentInput): AsyncGenerator<AGUIEvent, void, undefined> {
     const threadId = input.threadId || 'default';
-    const agent = this._getOrCreateAgent(threadId);
+    const agent = this._getOrCreateAgent(threadId, input.forwardedProps as Record<string, unknown>);
 
     // Sync frontend proxy tools
     if (input.tools && input.tools.length > 0) {
@@ -182,7 +182,7 @@ export class StrandsAguiAdapter {
     }
   }
 
-  private _getOrCreateAgent(threadId: string): Agent {
+  private _getOrCreateAgent(threadId: string, forwardedProps?: Record<string, unknown>): Agent {
     let agent = this._agentsByThread.get(threadId);
     if (!agent) {
       if (this._pluginFactory) {
@@ -192,7 +192,7 @@ export class StrandsAguiAdapter {
           model: this._model,
           systemPrompt: this._systemPrompt,
           tools: this._tools,
-          plugins: this._pluginFactory(threadId),
+          plugins: this._pluginFactory(threadId, forwardedProps),
         });
       } else if (!this._templateAgentUsed) {
         // Reuse template agent for the first thread to preserve its configuration
