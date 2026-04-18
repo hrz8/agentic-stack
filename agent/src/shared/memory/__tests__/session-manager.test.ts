@@ -229,7 +229,7 @@ describe('agentCoreMemorySessionManager', () => {
   });
 
   describe('lTM retrieval', () => {
-    it('should retrieve and inject LTM context when configured', async () => {
+    it('should retrieve and inject LTM context on first user MessageAddedEvent', async () => {
       await sm.close();
       sm = new AgentCoreMemorySessionManager({
         memoryId: 'mem-test',
@@ -248,24 +248,81 @@ describe('agentCoreMemorySessionManager', () => {
         { memoryRecordId: 'rec-1', content: { text: 'User likes Celsius' }, score: 0.9 },
       ]);
 
-      // Add a user message so LTM has something to query against
-      agent.messages.push(new MessageClass({
+      sm.initAgent(agent);
+
+      // BeforeInvocationEvent no longer triggers LTM (it's deferred to first user MessageAddedEvent).
+      await fireHook(agent, BeforeInvocationEvent, { agent });
+      expect(clientMock.retrieveMemoryRecords).not.toHaveBeenCalled();
+
+      // Simulate Strands _appendMessage — push then fire MessageAddedEvent.
+      const userMsg = new MessageClass({
         role: 'user',
         content: [new TextBlock('What is the weather?')],
-      }));
-
-      sm.initAgent(agent);
-      await fireHook(agent, BeforeInvocationEvent, { agent });
+      });
+      agent.messages.push(userMsg);
+      await fireHook(agent, MessageAddedEvent, { agent, message: userMsg });
 
       // Should have injected context message at the beginning
       expect(agent.messages.length).toBeGreaterThanOrEqual(2);
       const contextMsg = agent.messages[0];
       expect(contextMsg?.role).toBe('user');
-      // Check it contains the LTM context tag
       const textContent = contextMsg?.content[0];
       expect(textContent?.type).toBe('textBlock');
       expect((textContent as any).text).toContain('User likes Celsius');
       expect((textContent as any).text).toContain('<customer_context>');
+    });
+
+    it('should inject LTM only once across multiple user messages', async () => {
+      await sm.close();
+      sm = new AgentCoreMemorySessionManager({
+        memoryId: 'mem-test',
+        sessionId: 'session-test',
+        actorId: 'actor-test',
+        retrievalConfig: {
+          semantic: { topK: 5, relevanceScore: 0.1 },
+        },
+      });
+
+      const clientMock = getClientMock(sm);
+      clientMock.retrieveMemoryRecords.mockResolvedValue([
+        { memoryRecordId: 'rec-1', content: { text: 'Some memory' }, score: 0.9 },
+      ]);
+
+      sm.initAgent(agent);
+
+      const msg1 = new MessageClass({ role: 'user', content: [new TextBlock('First')] });
+      agent.messages.push(msg1);
+      await fireHook(agent, MessageAddedEvent, { agent, message: msg1 });
+
+      const msg2 = new MessageClass({ role: 'user', content: [new TextBlock('Second')] });
+      agent.messages.push(msg2);
+      await fireHook(agent, MessageAddedEvent, { agent, message: msg2 });
+
+      expect(clientMock.retrieveMemoryRecords).toHaveBeenCalledOnce();
+    });
+
+    it('should not inject LTM when first added message is from assistant', async () => {
+      await sm.close();
+      sm = new AgentCoreMemorySessionManager({
+        memoryId: 'mem-test',
+        sessionId: 'session-test',
+        actorId: 'actor-test',
+        retrievalConfig: {
+          semantic: { topK: 5, relevanceScore: 0.1 },
+        },
+      });
+
+      const clientMock = getClientMock(sm);
+      sm.initAgent(agent);
+
+      const assistantMsg = new MessageClass({
+        role: 'assistant',
+        content: [new TextBlock('Hi')],
+      });
+      agent.messages.push(assistantMsg);
+      await fireHook(agent, MessageAddedEvent, { agent, message: assistantMsg });
+
+      expect(clientMock.retrieveMemoryRecords).not.toHaveBeenCalled();
     });
 
     it('should filter by relevance score', async () => {
@@ -286,13 +343,11 @@ describe('agentCoreMemorySessionManager', () => {
         { memoryRecordId: 'rec-2', content: { text: 'Low relevance' }, score: 0.1 },
       ]);
 
-      agent.messages.push(new MessageClass({
-        role: 'user',
-        content: [new TextBlock('query')],
-      }));
-
       sm.initAgent(agent);
-      await fireHook(agent, BeforeInvocationEvent, { agent });
+
+      const userMsg = new MessageClass({ role: 'user', content: [new TextBlock('query')] });
+      agent.messages.push(userMsg);
+      await fireHook(agent, MessageAddedEvent, { agent, message: userMsg });
 
       // Only high-relevance memory should be included
       const contextMsg = agent.messages[0];

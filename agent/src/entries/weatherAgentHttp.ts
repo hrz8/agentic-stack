@@ -1,4 +1,5 @@
 import type { RunAgentInput } from '../shared/adapters/index.js';
+import type { StrategyInfo } from '../shared/memory/index.js';
 
 import { BasicTracerProvider, SimpleSpanProcessor } from '@opentelemetry/sdk-trace-base';
 import { setupTracer } from '@strands-agents/sdk/telemetry';
@@ -7,7 +8,7 @@ import { BedrockAgentCoreApp } from 'bedrock-agentcore/runtime';
 import { createWeatherAgent } from '../agents/weatherAgent.js';
 import { ChatRequestSchema, CustomAdapter, RunAgentInputSchema, StrandsAguiAdapter } from '../shared/adapters/index.js';
 import { AGENT_MODE, AWS_REGION, HAS_OTLP_ENDPOINT, MEMORY_ID } from '../shared/config.js';
-import { AgentCoreMemorySessionManager } from '../shared/memory/index.js';
+import { AgentCoreMemorySessionManager, buildRetrievalConfig, discoverMemoryStrategies } from '../shared/memory/index.js';
 import { JsonSpanExporter } from '../shared/telemetry.js';
 
 // Enable OpenTelemetry tracing.
@@ -60,7 +61,7 @@ function createCustomApp(): BedrockAgentCoreApp {
   });
 }
 
-function createAguiApp(): BedrockAgentCoreApp {
+function createAguiApp(memoryStrategies: StrategyInfo[]): BedrockAgentCoreApp {
   console.info('🚀 starting agent as AGUI Protocol');
 
   const adapter = new StrandsAguiAdapter({
@@ -76,6 +77,7 @@ function createAguiApp(): BedrockAgentCoreApp {
               memoryId: MEMORY_ID,
               actorId,
               sessionId: threadId,
+              retrievalConfig: buildRetrievalConfig(memoryStrategies, actorId, threadId),
             },
             {
               region: AWS_REGION,
@@ -108,8 +110,28 @@ function createAguiApp(): BedrockAgentCoreApp {
   });
 }
 
-const app = AGENT_MODE === 'agui'
-  ? createAguiApp()
-  : createCustomApp();
+async function main(): Promise<void> {
+  // Pre-fetch LTM strategies once at cold start. Namespace templates still contain
+  // `{actorId}` / `{sessionId}` placeholders — substituted per request in the plugin
+  // factory. Discovery failure is non-fatal: the agent continues with STM only.
+  let memoryStrategies: StrategyInfo[] = [];
+  if (MEMORY_ID) {
+    try {
+      memoryStrategies = await discoverMemoryStrategies(MEMORY_ID, AWS_REGION);
+      console.info(`[Memory] Discovered ${memoryStrategies.length} LTM strategies`);
+    } catch (err) {
+      console.error('[Memory] Strategy discovery failed; LTM retrieval disabled:', err);
+    }
+  }
 
-app.run();
+  const app = AGENT_MODE === 'agui'
+    ? createAguiApp(memoryStrategies)
+    : createCustomApp();
+
+  app.run();
+}
+
+main().catch((err) => {
+  console.error('Fatal startup error:', err);
+  process.exit(1);
+});

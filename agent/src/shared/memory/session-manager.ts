@@ -45,8 +45,11 @@ export class AgentCoreMemorySessionManager implements Plugin {
   private _flushTimer: ReturnType<typeof setInterval> | null = null;
   private _isShutdown = false;
 
-  // Initialization guard — restore only on first invocation
+  // Initialization guards — STM restore runs once on first invocation, LTM injection
+  // runs once on the first user message (BeforeInvocationEvent fires before the user
+  // message is appended to agent.messages, so LTM can't query it there).
   private _initialized = false;
+  private _ltmInjected = false;
 
   // Class-level monotonic timestamp tracking
   private static _lastTimestamp: Date | null = null;
@@ -76,16 +79,26 @@ export class AgentCoreMemorySessionManager implements Plugin {
   // ---------------------------------------------------------------------------
 
   initAgent(agent: LocalAgent): void {
-    // 1. Before first invocation — restore messages from STM
+    // 1. Before first invocation — restore STM history. LTM injection is deferred
+    //    to MessageAddedEvent because at this point the incoming user message has
+    //    not yet been appended to agent.messages.
     agent.addHook(BeforeInvocationEvent, async () => {
       if (!this._initialized) {
         this._initialized = true;
-        await this._restoreMessages(agent);
+        await this._restoreStm(agent);
       }
     });
 
-    // 2. On each new message — store to AgentCore Memory
+    // 2. On each new message — inject LTM on first user message, then persist.
     agent.addHook(MessageAddedEvent, async (event) => {
+      if (
+        !this._ltmInjected
+        && event.message.role === 'user'
+        && this._config.retrievalConfig
+      ) {
+        this._ltmInjected = true;
+        await this._injectLtmContext(agent);
+      }
       await this._onMessageAdded(event.message);
     });
 
@@ -96,12 +109,11 @@ export class AgentCoreMemorySessionManager implements Plugin {
   }
 
   // ---------------------------------------------------------------------------
-  // Restore flow — load STM + inject LTM on first invocation
+  // Restore flow — STM load (BeforeInvocationEvent) + LTM inject (first user msg)
   // ---------------------------------------------------------------------------
 
-  private async _restoreMessages(agent: LocalAgent): Promise<void> {
+  private async _restoreStm(agent: LocalAgent): Promise<void> {
     try {
-      // Load conversation history from STM
       const events = await this._client.listEvents({
         memoryId: this._config.memoryId,
         actorId: this._config.actorId,
@@ -111,24 +123,19 @@ export class AgentCoreMemorySessionManager implements Plugin {
 
       if (events.length === 0) {
         logger.info('No existing conversation history found');
-      } else {
-        let messages = eventsToMessages(events);
-
-        if (this._config.filterRestoredToolContext) {
-          messages = filterToolContext(messages);
-        }
-
-        // Prepend restored messages before any current messages
-        agent.messages.unshift(...messages);
-        logger.info(`Restored ${messages.length} messages from STM`);
+        return;
       }
 
-      // Inject LTM context if retrieval config is set
-      if (this._config.retrievalConfig) {
-        await this._injectLtmContext(agent);
+      let messages = eventsToMessages(events);
+      if (this._config.filterRestoredToolContext) {
+        messages = filterToolContext(messages);
       }
+
+      // Prepend restored messages before any current messages
+      agent.messages.unshift(...messages);
+      logger.info(`Restored ${messages.length} messages from STM`);
     } catch (err) {
-      logger.error('Failed to restore messages from AgentCore Memory:', err);
+      logger.error('Failed to restore STM from AgentCore Memory:', err);
       // Non-fatal — agent continues without history
     }
   }
