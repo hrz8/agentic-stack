@@ -49,6 +49,7 @@ vi.mock('@aws-sdk/lib-dynamodb', () => ({
 
 // Mutable config state — getters allow vi.mock factory (hoisted) to read them
 const mockConfig = {
+  RUN_IN_LAMBDA: false,
   RUNNER_TYPE: 'sqlite' as 'sqlite' | 'dynamodb',
   AWS_REGION: 'us-east-1',
   THREAD_TABLE_NAME: 'test-table',
@@ -56,6 +57,9 @@ const mockConfig = {
 };
 
 vi.mock('../../config.js', () => ({
+  get RUN_IN_LAMBDA() {
+    return mockConfig.RUN_IN_LAMBDA;
+  },
   get RUNNER_TYPE() {
     return mockConfig.RUNNER_TYPE;
   },
@@ -75,21 +79,31 @@ vi.mock('../../config.js', () => ({
 // ---------------------------------------------------------------------------
 
 describe('createRunner', () => {
-  it('should create a SqliteRunner when RUNNER_TYPE is "sqlite"', () => {
+  it('should create a SqliteRunner when RUNNER_TYPE is "sqlite"', async () => {
+    mockConfig.RUN_IN_LAMBDA = false;
     mockConfig.RUNNER_TYPE = 'sqlite';
-    const runner = createRunner();
+    const runner = await createRunner();
     expect(runner).toBeInstanceOf(SqliteRunner);
   });
 
-  it('should create a DynamoDbRunner when RUNNER_TYPE is "dynamodb"', () => {
+  it('should create a DynamoDbRunner when RUNNER_TYPE is "dynamodb"', async () => {
+    mockConfig.RUN_IN_LAMBDA = false;
     mockConfig.RUNNER_TYPE = 'dynamodb';
-    const runner = createRunner();
+    const runner = await createRunner();
     expect(runner).toBeInstanceOf(DynamoDbRunner);
   });
 
-  it('should default to SqliteRunner for any non-dynamodb value', () => {
+  it('should default to SqliteRunner for any non-dynamodb value', async () => {
+    mockConfig.RUN_IN_LAMBDA = false;
     mockConfig.RUNNER_TYPE = 'sqlite';
-    const runner = createRunner();
+    const runner = await createRunner();
     expect(runner).toBeInstanceOf(SqliteRunner);
+  });
+
+  it('should force DynamoDbRunner when RUN_IN_LAMBDA is true regardless of RUNNER_TYPE', async () => {
+    mockConfig.RUN_IN_LAMBDA = true;
+    mockConfig.RUNNER_TYPE = 'sqlite';
+    const runner = await createRunner();
+    expect(runner).toBeInstanceOf(DynamoDbRunner);
   });
 });

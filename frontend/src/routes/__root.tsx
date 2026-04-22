@@ -80,7 +80,7 @@ function RootComponent() {
       />
       <CopilotKitProvider
         key={threadId}
-        runtimeUrl="http://localhost:3400/chat"
+        runtimeUrl={import.meta.env.VITE_CHAT_URL ?? 'http://localhost:3400/chat'}
         headers={{ 'X-Actor-Id': actorId }}
         showDevConsole={false}
         useSingleEndpoint={true}

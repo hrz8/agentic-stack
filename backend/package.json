@@ -11,8 +11,10 @@
   "scripts": {
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
+    "typecheck": "tsc --noEmit",
     "dev": "tsx watch src/index.ts",
     "build": "esbuild src/index.ts --bundle --sourcemap --minify --platform=node --packages=external --outfile=dist/index.js --format=esm",
+    "build:lambda": "tsx scripts/build-lambda.ts",
     "test": "vitest run",
     "test:watch": "vitest"
   },

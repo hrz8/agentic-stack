@@ -22,7 +22,9 @@
     "noImplicitReturns": true,
     "noUncheckedIndexedAccess": true,
 
-    // Emit
+    // Emit — tsc is used only for type-checking; esbuild owns code emission
+    // (see scripts `build` and `build:lambda`).
+    "noEmit": true,
     "declaration": false,
 
     // Output
@@ -38,7 +40,8 @@
     "skipLibCheck": true
   },
   "include": [
-    "src/**/*"
+    "src/**/*",
+    "scripts/**/*"
   ],
   "exclude": [
     "node_modules",

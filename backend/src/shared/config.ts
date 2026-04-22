@@ -5,9 +5,13 @@ dotenv.config({ quiet: true });
 
 const configSchema = z.object({
   AWS_REGION: z.string(),
-  AWS_ACCOUNT_ID: z.string(),
+  AWS_ACCOUNT_ID: z.string().optional(),
   WEATHER_AGENT_URL: z.string().optional(),
   WEATHER_AGENT_ARN: z.string().optional(),
+  // When true, the runner factory forces DynamoDB regardless of RUNNER_TYPE.
+  // Set by CDK on the Lambda environment; never parsed from a truthy heuristic —
+  // only the literal string 'true' flips this on.
+  RUN_IN_LAMBDA: z.string().default('false').transform(v => v === 'true'),
   RUNNER_TYPE: z.enum(['sqlite', 'dynamodb']).default('sqlite'),
   THREAD_TABLE_NAME: z.string().optional(),
   SQLITE_DB_PATH: z.string().default('.data/copilot-threads.db'),
@@ -17,8 +21,8 @@ const configSchema = z.object({
   data => data.WEATHER_AGENT_URL || data.WEATHER_AGENT_ARN,
   { message: 'Either WEATHER_AGENT_URL or WEATHER_AGENT_ARN must be set' },
 ).refine(
-  data => data.RUNNER_TYPE !== 'dynamodb' || data.THREAD_TABLE_NAME,
-  { message: 'THREAD_TABLE_NAME is required when RUNNER_TYPE is dynamodb' },
+  data => !(data.RUN_IN_LAMBDA || data.RUNNER_TYPE === 'dynamodb') || data.THREAD_TABLE_NAME,
+  { message: 'THREAD_TABLE_NAME is required when RUN_IN_LAMBDA is true or RUNNER_TYPE is dynamodb' },
 ).refine(
   data => data.ACTOR_RESOLVER !== 'cognito' || data.COGNITO_IDENTITY_POOL_ID,
   { message: 'COGNITO_IDENTITY_POOL_ID is required when ACTOR_RESOLVER is cognito' },
@@ -29,6 +33,7 @@ const config = configSchema.parse(process.env);
 export const {
   AWS_REGION,
   AWS_ACCOUNT_ID,
+  RUN_IN_LAMBDA,
   RUNNER_TYPE,
   THREAD_TABLE_NAME,
   SQLITE_DB_PATH,
