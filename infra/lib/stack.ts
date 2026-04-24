@@ -5,12 +5,13 @@ import type { Stage } from './config';
 import { ProtocolType } from '@aws-cdk/aws-bedrock-agentcore-alpha';
 import { Stack } from 'aws-cdk-lib';
 
-import { Stages } from './config';
+import { BASIC_AUTH_PASSWORD, BASIC_AUTH_USERNAME, Stages } from './config';
 
 import { AgentCoreMemory } from './constructs/agentcore-memory';
 import { AgentCoreRuntime } from './constructs/agentcore-runtime';
 import { ChatFunction } from './constructs/chat-function';
 import { CognitoAuth } from './constructs/cognito';
+import { FrontendDistribution } from './constructs/frontend-distribution';
 import { ThreadTable } from './constructs/thread-table';
 import { createMemoryEncryptionKey } from './kms';
 
@@ -60,6 +61,19 @@ export class TwaiStack extends Stack {
     // DynamoDB table for CopilotKit thread/run persistence
     const threadTable = new ThreadTable(this, 'ThreadTable', { stage });
 
+    // S3 + CloudFront for the static frontend bundle. Created in Dev only —
+    // Prod will get its own setup (custom domain, real auth) when needed.
+    // Built artifacts are uploaded out-of-band by scripts/deploy-frontend.sh
+    // so the bundle can be (re)built with VITE_CHAT_URL pointing at the
+    // Lambda Function URL that this same stack provisions.
+    const frontend = stage === Stages.Dev
+      ? new FrontendDistribution(this, 'Frontend', {
+          stage,
+          basicAuthUsername: BASIC_AUTH_USERNAME,
+          basicAuthPassword: BASIC_AUTH_PASSWORD,
+        })
+      : undefined;
+
     // Chat Lambda — backend proxy that invokes AgentCore Runtime
     new ChatFunction(this, 'ChatFunction', {
       stage,
@@ -67,6 +81,11 @@ export class TwaiStack extends Stack {
       cognitoAuth: auth,
       threadTable,
       enableFunctionUrl: stage === Stages.Dev,
+      // CloudFront → Lambda is one-way: the distribution doesn't know about
+      // the Lambda, but the Lambda's CORS allowedOrigins must include the
+      // distribution URL. CDK resolves the token at deploy time so there is
+      // no circular dependency.
+      additionalAllowedOrigins: frontend ? [frontend.url] : [],
     });
   }
 }

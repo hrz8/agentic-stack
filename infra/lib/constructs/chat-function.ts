@@ -18,6 +18,7 @@ export type ChatFunctionProps = {
   cognitoAuth: CognitoAuth;
   threadTable: ThreadTable;
   enableFunctionUrl?: boolean;
+  additionalAllowedOrigins?: string[];
 };
 
 export class ChatFunction extends Construct {
@@ -27,7 +28,14 @@ export class ChatFunction extends Construct {
   constructor(scope: Construct, id: string, props: ChatFunctionProps) {
     super(scope, id);
 
-    const { stage, agentCoreRuntime, cognitoAuth, threadTable, enableFunctionUrl } = props;
+    const {
+      stage,
+      agentCoreRuntime,
+      cognitoAuth,
+      threadTable,
+      enableFunctionUrl,
+      additionalAllowedOrigins = [],
+    } = props;
 
     const region = Stack.of(this).region;
     const lwaLayer = lambda.LayerVersion.fromLayerVersionArn(
@@ -104,7 +112,7 @@ export class ChatFunction extends Construct {
         // events reach the browser as they're produced, not buffered until done.
         invokeMode: lambda.InvokeMode.RESPONSE_STREAM,
         cors: {
-          allowedOrigins: ['http://localhost:3000'],
+          allowedOrigins: ['http://localhost:3000', ...additionalAllowedOrigins],
           allowedHeaders: ['Content-Type', 'X-Actor-Id', 'X-Identity-Id', 'Authorization'],
           allowedMethods: [lambda.HttpMethod.POST],
           exposedHeaders: ['X-Identity-Id'],

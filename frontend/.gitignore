@@ -4,3 +4,5 @@ dist
 *.local
 .env
 *.tsbuildinfo
+!.env.development
+!.env.production
