@@ -1,10 +1,14 @@
 import { useCallback, useState } from 'react';
 
+import { AGENTS, AGENT_IDS, type AgentId } from '../lib/agents';
+
 type ThreadDebugBarProps = {
   threadId: string;
   actorId: string;
+  agentId: AgentId;
   onNewThread: () => void;
   onActorIdChange: (actorId: string) => void;
+  onAgentIdChange: (agentId: AgentId) => void;
 };
 
 const pill: React.CSSProperties = {
@@ -46,7 +50,21 @@ const inputStyle: React.CSSProperties = {
   outline: 'none',
 };
 
-export function ThreadDebugBar({ threadId, actorId, onNewThread, onActorIdChange }: ThreadDebugBarProps) {
+const selectStyle: React.CSSProperties = {
+  ...inputStyle,
+  width: 'auto',
+  cursor: 'pointer',
+  color: '#ffd27a',
+};
+
+export function ThreadDebugBar({
+  threadId,
+  actorId,
+  agentId,
+  onNewThread,
+  onActorIdChange,
+  onAgentIdChange,
+}: ThreadDebugBarProps) {
   const [copied, setCopied] = useState('');
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(actorId);
@@ -80,15 +98,15 @@ export function ThreadDebugBar({ threadId, actorId, onNewThread, onActorIdChange
             <input
               type="text"
               value={draft}
-              onChange={e => setDraft(e.target.value)}
-              onKeyDown={e => e.key === 'Enter' && handleSaveActorId()}
+              onChange={(e) => setDraft(e.target.value)}
+              onKeyDown={(e) => e.key === 'Enter' && handleSaveActorId()}
               style={inputStyle}
               placeholder="actorId"
               autoFocus
             />
             <button onClick={handleSaveActorId} style={btnStyle}>OK</button>
           </>
-          )
+        )
         : (
           <>
             <span
@@ -106,7 +124,22 @@ export function ThreadDebugBar({ threadId, actorId, onNewThread, onActorIdChange
               Edit
             </button>
           </>
-          )}
+        )}
+
+      <span style={{ color: 'rgba(255,255,255,0.3)' }}>|</span>
+
+      <select
+        value={agentId}
+        onChange={(e) => onAgentIdChange(e.target.value as AgentId)}
+        title="Switch agent — rotates the thread so the popup remounts cleanly."
+        style={selectStyle}
+      >
+        {AGENT_IDS.map((id) => (
+          <option key={id} value={id} style={{ color: '#000' }}>
+            {AGENTS[id].label}
+          </option>
+        ))}
+      </select>
 
       <button onClick={onNewThread} title="Start new conversation" style={btnStyle}>
         New

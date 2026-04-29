@@ -11,9 +11,12 @@
   "scripts": {
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
-    "dev:weatherAgent": "tsx watch src/entries/weatherAgentHttp.ts",
+    "dev:weatherAgent": "tsx watch src/entries/weatherAgentHttp.ts -- --agent weather --port 8080",
     "build:weatherAgent": "esbuild src/entries/weatherAgentHttp.ts --bundle --sourcemap --minify --platform=node --packages=external --outfile=dist/entries/weatherAgentHttp.js --format=esm",
     "docker:weatherAgent": "docker build -f docker/weatherAgent.Dockerfile -t weather-agent .",
+    "dev:mabbookingAgent": "tsx watch src/entries/mabbookingAgentHttp.ts -- --agent mabbooking --port 8081",
+    "build:mabbookingAgent": "esbuild src/entries/mabbookingAgentHttp.ts --bundle --sourcemap --minify --platform=node --packages=external --outfile=dist/entries/mabbookingAgentHttp.js --format=esm",
+    "docker:mabbookingAgent": "docker build -f docker/mabbookingAgent.Dockerfile -t mabbooking-agent .",
     "test": "vitest run",
     "test:watch": "vitest"
   },
@@ -21,6 +24,8 @@
     "@ag-ui/core": "^0.0.48",
     "@aws-sdk/client-bedrock-agentcore": "^3.1018.0",
     "@aws-sdk/client-bedrock-agentcore-control": "^3.1020.0",
+    "@aws-sdk/client-dynamodb": "^3.1031.0",
+    "@aws-sdk/lib-dynamodb": "^3.1031.0",
     "@opentelemetry/exporter-metrics-otlp-http": "^0.57.2",
     "@opentelemetry/exporter-trace-otlp-http": "^0.57.2",
     "@opentelemetry/resources": "^1.30.1",

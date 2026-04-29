@@ -1,5 +1,6 @@
 import { useCallback, useMemo, useState } from 'react';
 
+import { AGENTS, DEFAULT_AGENT_ID, isAgentId, type AgentId } from '../lib/agents';
 import { createThreadStore, type ThreadStoreConfig } from '../lib/thread-store';
 
 export function useThread(config?: ThreadStoreConfig) {
@@ -7,6 +8,10 @@ export function useThread(config?: ThreadStoreConfig) {
 
   const [threadId, setThreadIdState] = useState(() => store.getThreadId());
   const [actorId, setActorIdState] = useState(() => store.getActorId());
+  const [agentId, setAgentIdState] = useState<AgentId>(() => {
+    const stored = store.getAgentId();
+    return stored && isAgentId(stored) ? stored : DEFAULT_AGENT_ID;
+  });
 
   const setThreadId = useCallback((id: string) => {
     store.setThreadId(id);
@@ -25,13 +30,25 @@ export function useThread(config?: ThreadStoreConfig) {
     setThreadIdState(newThreadId);
   }, [store]);
 
+  const setAgentId = useCallback((id: AgentId) => {
+    store.setAgentId(id);
+    setAgentIdState(id);
+    // Same rationale as setActorId: CopilotKitProvider keys off threadId, so
+    // rotating it remounts the provider + popup with the new agentId bound.
+    const newThreadId = crypto.randomUUID();
+    store.setThreadId(newThreadId);
+    setThreadIdState(newThreadId);
+  }, [store]);
+
   const newThread = useCallback(() => {
     store.clear();
     const id = crypto.randomUUID();
     store.setThreadId(id);
     setThreadIdState(id);
-    // actorId stays — same user, new conversation
+    // actorId + agentId stay — same user, same agent, new conversation.
   }, [store]);
 
-  return { threadId, setThreadId, actorId, setActorId, newThread };
+  const agent = AGENTS[agentId];
+
+  return { threadId, setThreadId, actorId, setActorId, agentId, agent, setAgentId, newThread };
 }

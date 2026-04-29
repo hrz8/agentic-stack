@@ -2,6 +2,8 @@ import { useDefaultRenderTool, useHumanInTheLoop, useRenderTool, ToolCallStatus 
 import { useEffect, useId } from 'react';
 import { z } from 'zod';
 
+import { selectFlightOptionParams } from '../lib/flightSelector';
+import { FlightSelectorCarousel } from './FlightSelectorCarousel';
 import { LoadingWeatherCard, WeatherCard, type WeatherForecastData } from './WeatherCard';
 import { WeatherForm } from './WeatherForm';
 
@@ -11,6 +13,9 @@ const toolDisplayNames: Record<string, string> = {
   convert_temperature: 'Converting temperature',
   get_current_datetime: 'Checking date & time',
   collectWeatherDetails: 'Collecting weather details',
+  selectFlightOption: 'Awaiting flight selection',
+  search_flights_outbound: 'Searching outbound flights',
+  search_flights_inbound: 'Searching return flights',
 };
 
 let activeHitlId: string | null = null;
@@ -144,6 +149,98 @@ export function ChatToolRenderers({ onHitlStateChange }: ChatToolRenderersProps)
             <span>✓</span>
             Weather details collected{parsed?.city ? ` for ${parsed.city}` : ''}
           </div>
+        );
+      }
+
+      return null;
+    },
+  }, [onHitlStateChange]);
+
+  useHumanInTheLoop({
+    name: 'selectFlightOption',
+    description:
+      'Present flight search results to the user and wait for them to pick a fare. '
+      + 'Call this right after a flight search returns. Pass the search result\'s '
+      + '`groups`, `currency`, and `boundKind` ("outbound" for the first/only leg, '
+      + '"inbound" for the return). Returns `{ airBoundId }` — use that as '
+      + '`selectedBoundId` for the inbound search (round-trip) or as the airBoundId '
+      + 'for create_cart (one-way / final leg).',
+    parameters: selectFlightOptionParams,
+    render: function FlightHitlRender({ args, status, respond, result }) {
+      const id = useId();
+
+      if (status !== ToolCallStatus.Complete) {
+        if (activeHitlId === null) { activeHitlId = id; }
+      }
+      const suppressed = activeHitlId !== null && activeHitlId !== id && status !== ToolCallStatus.Complete;
+
+      useEffect(() => {
+        if (!suppressed) { onHitlStateChange?.(status === ToolCallStatus.Executing); }
+        return () => {
+          if (activeHitlId === id) { activeHitlId = null; }
+          onHitlStateChange?.(false);
+        };
+      }, [status, id, suppressed]);
+
+      if (suppressed) { return null; }
+
+      if (status === ToolCallStatus.InProgress) {
+        return (
+          <div className="flex items-center gap-2 text-xs text-gray-500 py-1">
+            <span className="inline-block h-3 w-3 animate-spin rounded-full border-2 border-gray-300 border-t-blue-500" />
+            Preparing flight options...
+          </div>
+        );
+      }
+
+      // Defensive: Strands can deliver partial/undefined args when the
+      // upstream JSON stream errors mid-tool-call. Treat anything missing
+      // as "no options" rather than crashing the chat.
+      const safeGroups = Array.isArray(args?.groups) ? args.groups : [];
+      const safeBoundKind = args?.boundKind === 'inbound' ? 'inbound' : 'outbound';
+      const safeCurrency = typeof args?.currency === 'string' ? args.currency : 'MYR';
+
+      if (status === ToolCallStatus.Executing && respond) {
+        if (safeGroups.length === 0) {
+          return (
+            <div className="rounded-lg bg-red-50 border border-red-200 px-3 py-2 text-xs text-red-700">
+              Couldn't load flight options (the agent's tool call was malformed). Ask the assistant to retry the search.
+            </div>
+          );
+        }
+        return (
+          <div className="space-y-2">
+            <div className="flex items-center gap-2 rounded-lg bg-amber-50 border border-amber-200 px-3 py-2 text-xs text-amber-700">
+              <span className="inline-block h-2 w-2 rounded-full bg-amber-400 animate-pulse" />
+              Pick a flight to continue
+            </div>
+            <FlightSelectorCarousel
+              boundKind={safeBoundKind}
+              groups={safeGroups}
+              currency={safeCurrency}
+              disabled={false}
+              onSelect={(airBoundId) => respond({ airBoundId })}
+            />
+          </div>
+        );
+      }
+
+      if (status === ToolCallStatus.Complete) {
+        if (safeGroups.length === 0) {
+          // Tool call ended without usable args — most likely an upstream
+          // parse error. Stay silent rather than render a broken card.
+          return null;
+        }
+        const parsed = tryParseJson(result) as { airBoundId?: string } | null;
+        return (
+          <FlightSelectorCarousel
+            boundKind={safeBoundKind}
+            groups={safeGroups}
+            currency={safeCurrency}
+            disabled={true}
+            selectedAirBoundId={parsed?.airBoundId}
+            onSelect={() => {}}
+          />
         );
       }
 

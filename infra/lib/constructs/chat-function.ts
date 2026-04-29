@@ -14,12 +14,18 @@ const LWA_LAYER_VERSION = 27;
 
 export type ChatFunctionProps = {
   stage: Stage;
-  agentCoreRuntime: AgentCoreRuntime;
+  agentRuntimes: AgentCoreRuntime[];
   cognitoAuth: CognitoAuth;
   threadTable: ThreadTable;
   enableFunctionUrl?: boolean;
   additionalAllowedOrigins?: string[];
 };
+
+// 'weatherAgent' -> 'WEATHER_AGENT_ARN'.
+// 'mabbookingAgent' -> 'MABBOOKING_AGENT_ARN'.
+function agentArnEnvKey(agentName: string): string {
+  return `${agentName.replace(/([A-Z])/g, '_$1').toUpperCase()}_ARN`;
+}
 
 export class ChatFunction extends Construct {
   readonly fn: lambda.Function;
@@ -30,12 +36,16 @@ export class ChatFunction extends Construct {
 
     const {
       stage,
-      agentCoreRuntime,
+      agentRuntimes,
       cognitoAuth,
       threadTable,
       enableFunctionUrl,
       additionalAllowedOrigins = [],
     } = props;
+
+    const agentArnEnv: Record<string, string> = Object.fromEntries(
+      agentRuntimes.map(r => [agentArnEnvKey(r.agentName), r.runtime.agentRuntimeArn]),
+    );
 
     const region = Stack.of(this).region;
     const lwaLayer = lambda.LayerVersion.fromLayerVersionArn(
@@ -52,7 +62,7 @@ export class ChatFunction extends Construct {
       handler: 'run.sh',
       layers: [lwaLayer],
       memorySize: 512,
-      timeout: Duration.seconds(30),
+      timeout: Duration.seconds(120),
       environment: {
         // Lambda Web Adapter wiring
         AWS_LAMBDA_EXEC_WRAPPER: '/opt/bootstrap',
@@ -65,8 +75,9 @@ export class ChatFunction extends Construct {
         // Decode minified stack traces against the bundled .map file.
         NODE_OPTIONS: '--enable-source-maps',
 
-        // Backend config (see backend/src/shared/config.ts)
-        WEATHER_AGENT_ARN: agentCoreRuntime.runtime.agentRuntimeArn,
+        // Backend config (see backend/src/shared/config.ts) — one
+        // <AGENTNAME>_ARN env var per registered agent runtime.
+        ...agentArnEnv,
         COGNITO_USER_POOL_ID: cognitoAuth.userPool.userPoolId,
         COGNITO_USER_POOL_CLIENT_ID: cognitoAuth.userPoolClient.userPoolClientId,
         COGNITO_IDENTITY_POOL_ID: cognitoAuth.identityPool.ref,
@@ -82,8 +93,10 @@ export class ChatFunction extends Construct {
       },
     });
 
-    // Grant permission to invoke AgentCore Runtime
-    agentCoreRuntime.runtime.grantInvoke(this.fn);
+    // Grant permission to invoke each AgentCore Runtime
+    for (const r of agentRuntimes) {
+      r.runtime.grantInvoke(this.fn);
+    }
 
     // Grant permission to call Cognito Identity Pool (GetId for anonymous identity generation)
     this.fn.addToRolePolicy(

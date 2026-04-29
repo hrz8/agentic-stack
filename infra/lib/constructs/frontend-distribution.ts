@@ -1,12 +1,13 @@
 import type { Stage } from '../config';
 
-import { CfnOutput, RemovalPolicy } from 'aws-cdk-lib';
+import { CfnOutput, Fn, RemovalPolicy } from 'aws-cdk-lib';
 import {
   CachePolicy,
   Distribution,
   Function as CloudFrontFunction,
   FunctionCode,
   FunctionEventType,
+  FunctionRuntime,
   S3OriginAccessControl,
   Signing,
   ViewerProtocolPolicy,
@@ -102,21 +103,11 @@ function buildBasicAuthAssociations(
     return undefined;
   }
 
-  if (username.includes(':')) {
-    throw new Error('BASIC_AUTH_USERNAME must not contain ":" (RFC 7617).');
-  }
-
-  // CloudFront Functions have no runtime config — credentials are embedded
-  // in the function code (and therefore visible in the CFN template). This is
-  // fine for a testing gate but should not be treated as real security.
-  const encoded = Buffer.from(`${username}:${password}`).toString('base64');
-
-  const fn = new CloudFrontFunction(scope, 'BasicAuthFunction', {
-    code: FunctionCode.fromInline(`
-function handler(event) {
+  const code = Fn.sub(
+    `function handler(event) {
   var request = event.request;
   var headers = request.headers;
-  var expected = "Basic ${encoded}";
+  var expected = "Basic " + Buffer.from("\${USER}:\${PASS}").toString("base64");
   if (!headers.authorization || headers.authorization.value !== expected) {
     return {
       statusCode: 401,
@@ -127,8 +118,13 @@ function handler(event) {
     };
   }
   return request;
-}
-    `.trim()),
+}`,
+    { USER: username, PASS: password },
+  );
+
+  const fn = new CloudFrontFunction(scope, 'BasicAuthFunction', {
+    runtime: FunctionRuntime.JS_2_0,
+    code: FunctionCode.fromInline(code),
   });
 
   return [{ function: fn, eventType: FunctionEventType.VIEWER_REQUEST }];

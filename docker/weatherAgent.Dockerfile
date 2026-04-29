@@ -23,4 +23,6 @@ COPY --from=build /app/dist ./dist
 
 EXPOSE 8080
 
-CMD ["node", "dist/entries/weatherAgentHttp.js"]
+ENV AGENT_ID=weather
+
+CMD ["node", "dist/entries/weatherAgentHttp.js", "--port", "8080"]

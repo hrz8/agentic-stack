@@ -1,9 +1,10 @@
-import type { Stage } from '../config';
+import type { SecretRef, Stage } from '../config';
 import type { AgentCoreMemory } from './agentcore-memory';
 
 import * as agentcore from '@aws-cdk/aws-bedrock-agentcore-alpha';
 import { CfnOutput } from 'aws-cdk-lib';
 import * as iam from 'aws-cdk-lib/aws-iam';
+import * as secretsmanager from 'aws-cdk-lib/aws-secretsmanager';
 import { Construct } from 'constructs';
 
 export type AgentCoreRuntimeProps = {
@@ -14,11 +15,13 @@ export type AgentCoreRuntimeProps = {
   stage: Stage;
   description?: string;
   environmentVariables?: Record<string, string>;
+  secrets?: Record<string, SecretRef>;
   memory?: AgentCoreMemory;
 };
 
 export class AgentCoreRuntime extends Construct {
   readonly runtime: agentcore.Runtime;
+  readonly agentName: string;
 
   constructor(scope: Construct, id: string, props: AgentCoreRuntimeProps) {
     super(scope, id);
@@ -31,8 +34,11 @@ export class AgentCoreRuntime extends Construct {
       stage,
       description,
       environmentVariables,
+      secrets,
       memory,
     } = props;
+
+    this.agentName = agentName;
 
     // Build environment variables, injecting MEMORY_ID if memory is provided
     const envVars: Record<string, string> = {
@@ -40,6 +46,22 @@ export class AgentCoreRuntime extends Construct {
     };
     if (memory) {
       envVars.MEMORY_ID = memory.memory.memoryId;
+    }
+
+    const secretHandles = new Map<string, secretsmanager.ISecret>();
+    if (secrets) {
+      for (const [envKey, ref] of Object.entries(secrets)) {
+        let handle = secretHandles.get(ref.secretName);
+        if (!handle) {
+          handle = secretsmanager.Secret.fromSecretNameV2(
+            this,
+            `Secret${secretHandles.size}`,
+            ref.secretName,
+          );
+          secretHandles.set(ref.secretName, handle);
+        }
+        envVars[envKey] = handle.secretValueFromJson(ref.jsonField).unsafeUnwrap();
+      }
     }
 
     this.runtime = new agentcore.Runtime(this, 'Runtime', {
@@ -91,6 +113,10 @@ export class AgentCoreRuntime extends Construct {
       if (memory.kmsKey) {
         memory.kmsKey.grantEncryptDecrypt(this.runtime);
       }
+    }
+
+    for (const handle of secretHandles.values()) {
+      handle.grantRead(this.runtime);
     }
 
     this.runtime.addEndpoint(`${agentName}Endpoint`, {

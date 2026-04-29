@@ -9,7 +9,7 @@ import express from 'express';
 
 import { CognitoActorResolver, createResolver } from '../../shared/actorResolver/index.js';
 import { AgentCoreHttpAgent } from '../../shared/agent.js';
-import { RUN_IN_LAMBDA, WEATHER_AGENT_URL } from '../../shared/config.js';
+import { AGENT_URLS, RUN_IN_LAMBDA } from '../../shared/config.js';
 import { requestContext } from '../../shared/context.js';
 import { AppError, ERROR_CODE, HTTP_STATUS } from '../../shared/errors.js';
 
@@ -62,9 +62,9 @@ export function createApp(runner: AgentRunner): express.Express {
   });
 
   const runtime = new CopilotRuntime({
-    agents: {
-      weatherAgent: new AgentCoreHttpAgent({ url: WEATHER_AGENT_URL }),
-    },
+    agents: Object.fromEntries(
+      Object.entries(AGENT_URLS).map(([name, url]) => [name, new AgentCoreHttpAgent({ url })]),
+    ),
     runner,
   });
 

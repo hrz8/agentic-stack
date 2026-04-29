@@ -7,19 +7,16 @@ import { ChatToolRenderers } from '../components/ChatToolRenderers';
 import Footer from '../components/Footer';
 import Header from '../components/Header';
 import { ThreadDebugBar } from '../components/ThreadDebugBar';
+import type { AgentDefinition } from '../lib/agents';
 import { useThread } from '../hooks/useThread';
 
 export const Route = createRootRoute({
   component: RootComponent,
 });
 
-function ChatSuggestions() {
+function ChatSuggestions({ agent }: { agent: AgentDefinition }) {
   useConfigureSuggestions({
-    suggestions: [
-      { title: 'Check weather', message: 'What is the weather in Kuala Lumpur?' },
-      { title: 'Convert temperature', message: 'Convert 30 celsius to fahrenheit' },
-      { title: 'Say hello', message: 'Hi, what can you help me with?' },
-    ],
+    suggestions: agent.suggestions,
     available: 'always',
   });
   return null;
@@ -59,7 +56,7 @@ function useInertInput(active: boolean) {
 
 function RootComponent() {
   const [waitingForHitl, setWaitingForHitl] = useState(false);
-  const { threadId, actorId, setActorId, newThread } = useThread();
+  const { threadId, actorId, setActorId, agentId, agent, setAgentId, newThread } = useThread();
 
   const handleHitlStateChange = useCallback((waiting: boolean) => {
     setWaitingForHitl(waiting);
@@ -69,14 +66,17 @@ function RootComponent() {
 
   // key={threadId} remounts CopilotKitProvider entirely — resets messages,
   // internal state, and generates a fresh CopilotKit threadId.
-  // headers sends X-Actor-Id so the backend can resolve actorId from it.
+  // Switching agent rotates threadId (see useThread) so the popup rebinds
+  // to the newly selected agentId without mid-session races.
   return (
     <>
       <ThreadDebugBar
         threadId={threadId}
         actorId={actorId}
+        agentId={agentId}
         onNewThread={newThread}
         onActorIdChange={setActorId}
+        onAgentIdChange={setAgentId}
       />
       <CopilotKitProvider
         key={threadId}
@@ -90,13 +90,13 @@ function RootComponent() {
           <Outlet />
           <Footer />
           <ChatToolRenderers onHitlStateChange={handleHitlStateChange} />
-          <ChatSuggestions />
+          <ChatSuggestions agent={agent} />
           <CopilotPopup
-            agentId='weatherAgent'
+            agentId={agent.agentId}
             messageView={{ reasoningMessage: 'hidden' }}
             labels={{
-              modalHeaderTitle: 'TWAI Assistant',
-              welcomeMessageText: 'Hi! Ask me anything, or check the weather for any city.',
+              modalHeaderTitle: agent.modalHeaderTitle,
+              welcomeMessageText: agent.welcomeMessageText,
             }}
           />
         </CopilotChatConfigurationProvider>

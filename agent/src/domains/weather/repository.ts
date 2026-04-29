@@ -1,41 +1,22 @@
 import type { GeocodingNameResult, GeocodingZipResult, OpenMeteoForecastRaw } from './types.js';
-import axios, { AxiosError } from 'axios';
-import { httpClient } from '../../shared/httpClient.js';
+
+import { getWeatherConfig } from '../../shared/config.js';
+import { createApiClient, formatAxiosError } from '../../shared/httpClient/httpClient.js';
 import { WEATHER_FIELDS } from './constants.js';
 
-const defaults = httpClient.defaults;
+const weatherConfig = getWeatherConfig();
 
-export const geocodingClient = axios.create({
-  ...defaults,
-  baseURL: 'https://geocoding-api.open-meteo.com/v1',
+const geocodingClient = createApiClient({
+  baseURL: weatherConfig.WEATHER_GEOCODING_BASE_URL,
 });
 
-export const forecastClient = axios.create({
-  ...defaults,
-  baseURL: 'https://api.open-meteo.com/v1',
+const forecastClient = createApiClient({
+  baseURL: weatherConfig.WEATHER_FORECAST_BASE_URL,
 });
 
-export const zipClient = axios.create({
-  ...defaults,
-  baseURL: 'https://api.zippopotam.us',
+const zipClient = createApiClient({
+  baseURL: weatherConfig.WEATHER_ZIP_BASE_URL,
 });
-
-function formatAxiosError(err: unknown, context: string): Error {
-  if (err instanceof AxiosError) {
-    const status = err.response?.status;
-    if (status) {
-      return new Error(`${context}: HTTP ${status} ${err.response?.statusText}`);
-    }
-    if (err.code === 'ECONNABORTED') {
-      return new Error(`${context}: request timed out`);
-    }
-    if (err.code === 'ERR_NETWORK') {
-      return new Error(`${context}: network error`);
-    }
-    return new Error(`${context}: ${err.message}`);
-  }
-  return new Error(`${context}: ${err instanceof Error ? err.message : String(err)}`);
-}
 
 export async function fetchGeocodingByName(query: string): Promise<GeocodingNameResult | null> {
   try {
@@ -44,7 +25,7 @@ export async function fetchGeocodingByName(query: string): Promise<GeocodingName
     });
     return data.results?.[0] ?? null;
   } catch (err) {
-    throw formatAxiosError(err, `Geocoding lookup failed for "${query}"`);
+    throw new Error(formatAxiosError(err, `Geocoding lookup failed for "${query}"`));
   }
 }
 
@@ -53,7 +34,7 @@ export async function fetchGeocodingByZip(zip: string): Promise<GeocodingZipResu
     const { data } = await zipClient.get<GeocodingZipResult>(`/us/${zip.trim()}`);
     return data;
   } catch (err) {
-    throw formatAxiosError(err, `Zip code lookup failed for "${zip}"`);
+    throw new Error(formatAxiosError(err, `Zip code lookup failed for "${zip}"`));
   }
 }
 
@@ -76,6 +57,6 @@ export async function fetchForecast(
     });
     return data;
   } catch (err) {
-    throw formatAxiosError(err, `Forecast fetch failed for [${latitude}, ${longitude}]`);
+    throw new Error(formatAxiosError(err, `Forecast fetch failed for [${latitude}, ${longitude}]`));
   }
 }

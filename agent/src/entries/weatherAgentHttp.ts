@@ -10,6 +10,7 @@ import { ChatRequestSchema, CustomAdapter, RunAgentInputSchema, StrandsAguiAdapt
 import { AGENT_MODE, AWS_REGION, HAS_OTLP_ENDPOINT, MEMORY_ID } from '../shared/config.js';
 import { AgentCoreMemorySessionManager, buildRetrievalConfig, discoverMemoryStrategies } from '../shared/memory/index.js';
 import { JsonSpanExporter } from '../shared/telemetry.js';
+import { runApp } from './runner.js';
 
 // Enable OpenTelemetry tracing.
 // - OTLP endpoint set: sends to external collector (ADOT, Langfuse, etc.)
@@ -128,7 +129,7 @@ async function main(): Promise<void> {
     ? createAguiApp(memoryStrategies)
     : createCustomApp();
 
-  app.run();
+  runApp(app);
 }
 
 main().catch((err) => {
