@@ -18,6 +18,10 @@
       "args": [
         "strands-agents-mcp-server"
       ]
+    },
+    "mermaid-mcp": {
+      "url": "https://mcp.mermaid.ai/mcp",
+      "type": "http"
     }
   }
 }
