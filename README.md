@@ -7,50 +7,52 @@ End-to-end TypeScript. Runs entirely on AWS.
 ## Architecture
 
 ```mermaid
-architecture-beta
-    group client[Client]
-    service user(internet)[User] in client
+flowchart LR
+    User((User))
 
-    group edge[Edge]
-    service cdn(cloud)[CloudFront] in edge
-    service spa(disk)[SPA Bundle in S3] in edge
+    subgraph Edge[Edge]
+        CF[CloudFront]
+        S3[(SPA Bundle in S3)]
+    end
 
-    group app[Application]
-    service chat(server)[Chat Lambda] in app
-    service cognito(cloud)[Cognito] in app
-    service threads(database)[Thread Table] in app
+    subgraph App[Application]
+        Chat[Chat Lambda]
+        Threads[(Thread Table)]
+    end
 
-    group agentcore[Bedrock AgentCore]
-    service weather(server)[Weather Agent] in agentcore
-    service mab(server)[MAB Booking Agent] in agentcore
-    service memory(database)[AgentCore Memory] in agentcore
-    service llm(cloud)[Claude Sonnet 4] in agentcore
+    subgraph Core[Bedrock AgentCore]
+        Weather[Weather Agent]
+        MAB[MAB Booking Agent]
+        Memory[(AgentCore Memory)]
+    end
 
-    group sec[Security]
-    service secret(cloud)[Secrets Manager] in sec
-    service kms(cloud)[KMS Prod Only] in sec
-    service oauth(database)[OAuth Token Cache] in sec
+    LLM[Claude Sonnet 4 on Bedrock]
 
-    group ext[External APIs]
-    service meteo(internet)[Open Meteo] in ext
-    service mabdsp(internet)[MAB DSP] in ext
+    subgraph Sec[Security]
+        Secret[Secrets Manager]
+        OAuth[(OAuth Token Cache)]
+        KMS[KMS Prod Only]
+    end
 
-    user:R --> L:cdn
-    cdn:B --> T:spa
-    user:B --> T:chat
-    chat:T --> B:cognito
-    chat:R --> L:weather
-    chat:R --> L:mab
-    chat:B --> T:threads
-    weather:R --> L:llm
-    mab:R --> L:llm
-    weather:B --> T:memory
-    mab:B --> T:memory
-    mab:B --> T:oauth
-    mab:R --> L:secret
-    weather:R --> L:meteo
-    mab:R --> L:mabdsp
-    memory:B --> T:kms
+    subgraph Ext[External APIs]
+        Meteo((Open-Meteo))
+        MABDSP((MAB DSP))
+    end
+
+    User --> CF --> S3
+    User --> Chat
+    Chat --> Threads
+    Chat --> Weather
+    Chat --> MAB
+    Weather --> LLM
+    MAB --> LLM
+    Weather --> Memory
+    MAB --> Memory
+    Weather --> Meteo
+    MAB --> MABDSP
+    MAB --> OAuth
+    MAB --> Secret
+    Memory -.-> KMS
 ```
 
 ### How a chat turn flows
@@ -60,7 +62,6 @@ sequenceDiagram
     autonumber
     participant U as Browser (SPA)
     participant L as Chat Lambda
-    participant C as Cognito
     participant A as AgentCore Runtime
     participant B as Bedrock (Claude Sonnet 4)
     participant X as External API
@@ -68,8 +69,7 @@ sequenceDiagram
     participant T as Thread Table
 
     U->>L: POST /chat (threadId, runId, agentId, messages)
-    L->>C: Resolve actor (JWT verify or GetId)
-    C-->>L: actorId
+    L->>L: Resolve actor (X-Actor-Id header)
     L->>A: AG-UI request (SigV4, forwardedProps.actorId)
     loop Reasoning + tool use
         A->>B: invoke Claude Sonnet 4
@@ -103,7 +103,7 @@ Each tier is an independent npm project — there is **no workspace root**, and 
 
 - **Language / runtime**: TypeScript on Node **24**
 - **AI**: AWS Bedrock (Claude Sonnet 4), Strands Agents SDK, AgentCore Memory, CopilotKit
-- **AWS**: Lambda (ARM64, Lambda Web Adapter), DynamoDB, Cognito (User Pool + Identity Pool), CloudFront, S3, Bedrock AgentCore, Secrets Manager, KMS
+- **AWS**: Lambda (ARM64, Lambda Web Adapter), DynamoDB, CloudFront, S3, Bedrock AgentCore, Secrets Manager, KMS
 - **Build / test**: Vite, esbuild, vitest
 - **IaC**: AWS CDK v2
 
@@ -160,6 +160,6 @@ Tear-down (Dev only — Prod resources have retain policies):
 
 Deeper design notes live in [`docs/`](./docs):
 
-- [`cognito-auth-plan.md`](./docs/cognito-auth-plan.md) — actor resolution (anonymous vs authenticated)
+- [`cognito-auth-plan.md`](./docs/cognito-auth-plan.md) — actor resolution / Cognito integration (planned, not yet wired up)
 - [`persistency-layer.md`](./docs/persistency-layer.md) — thread / run storage model
 - [`thread-flow.md`](./docs/thread-flow.md) — event streaming and resume semantics
