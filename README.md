@@ -6,53 +6,14 @@ End-to-end TypeScript. Runs entirely on AWS.
 
 ## Architecture
 
-```mermaid
-flowchart LR
-    User((User))
+![TWAI Architecture](./docs/architecture.png)
 
-    subgraph Edge[Edge]
-        CF[CloudFront]
-        S3[(SPA Bundle in S3)]
-    end
+> Dashed lines indicate edges that only exist in the **Prod** stage — e.g. AgentCore Memory is encrypted with a customer-managed KMS key in Prod, and an AWS-managed key in Dev.
 
-    subgraph App[Application]
-        Chat[Chat Lambda]
-        Threads[(Thread Table)]
-    end
+The diagram is generated from [`scripts/diagram.py`](./scripts/diagram.py) using the [`diagrams`](https://diagrams.mingrammer.com/) Python library. To regenerate after a topology change (requires Graphviz: `brew install graphviz`):
 
-    subgraph Core[Bedrock AgentCore]
-        Weather[Weather Agent]
-        MAB[MAB Booking Agent]
-        Memory[(AgentCore Memory)]
-    end
-
-    LLM[Claude Sonnet 4 on Bedrock]
-
-    subgraph Sec[Security]
-        Secret[Secrets Manager]
-        OAuth[(OAuth Token Cache)]
-        KMS[KMS Prod Only]
-    end
-
-    subgraph Ext[External APIs]
-        Meteo((Open-Meteo))
-        MABDSP((MAB DSP))
-    end
-
-    User --> CF --> S3
-    User --> Chat
-    Chat --> Threads
-    Chat --> Weather
-    Chat --> MAB
-    Weather --> LLM
-    MAB --> LLM
-    Weather --> Memory
-    MAB --> Memory
-    Weather --> Meteo
-    MAB --> MABDSP
-    MAB --> OAuth
-    MAB --> Secret
-    Memory -.-> KMS
+```bash
+uv run --with diagrams scripts/diagram.py
 ```
 
 ### How a chat turn flows
@@ -87,15 +48,15 @@ sequenceDiagram
 
 ## Repository layout
 
-| Path | Purpose | Where it runs |
-|------|---------|---------------|
-| `frontend/` | React 19 SPA — CopilotKit chat UI, TanStack Router, Tailwind | Vite locally; S3 + CloudFront in prod |
-| `backend/` | Express + CopilotKit Runtime — brokers chat to agents, persists threads | `tsx watch` locally; Lambda (Web Adapter, Function URL) in prod |
-| `agent/` | Strands Agents (Weather, MAB Booking) wrapped for Bedrock AgentCore | `tsx watch` per-agent locally; AgentCore Runtime container in prod |
-| `infra/` | AWS CDK app — single `TwaiStack` deployed per stage (Dev, Prod) | `cdk deploy` |
-| `docker/` | Per-agent Dockerfiles consumed by AgentCore | — |
-| `scripts/` | `deploy-frontend.sh`, debugging helpers | bash |
-| `docs/` | Design notes (auth, persistence, thread flow) | — |
+| Path        | Purpose                                                                 | Where it runs                                                      |
+| ----------- | ----------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| `frontend/` | React 19 SPA — CopilotKit chat UI, TanStack Router, Tailwind            | Vite locally; S3 + CloudFront in prod                              |
+| `backend/`  | Express + CopilotKit Runtime — brokers chat to agents, persists threads | `tsx watch` locally; Lambda (Web Adapter, Function URL) in prod    |
+| `agent/`    | Strands Agents (Weather, MAB Booking) wrapped for Bedrock AgentCore     | `tsx watch` per-agent locally; AgentCore Runtime container in prod |
+| `infra/`    | AWS CDK app — single `TwaiStack` deployed per stage (Dev, Prod)         | `cdk deploy`                                                       |
+| `docker/`   | Per-agent Dockerfiles consumed by AgentCore                             | —                                                                  |
+| `scripts/`  | `deploy-frontend.sh`, debugging helpers                                 | bash                                                               |
+| `docs/`     | Design notes (auth, persistence, thread flow)                           | —                                                                  |
 
 Each tier is an independent npm project — there is **no workspace root**, and tiers do not share code via a `shared/` package. Keep tier boundaries explicit.
 
