@@ -70,7 +70,7 @@ Each tier is an independent npm project — there is **no workspace root**, and 
 
 ## Local development
 
-Prerequisites: Node 24 (`nvm use 24`), Docker (for agent image builds), AWS credentials configured for account `309789829970` (`us-east-1`).
+Prerequisites: Node 24 (`nvm use 24`), Docker (for agent image builds), AWS credentials configured for account `000000000000` (`us-east-1`).
 
 ```bash
 # install (per tier)
@@ -93,7 +93,7 @@ The backend writes thread state to `backend/.data/copilot-threads.db` locally (n
 The CDK stack provisions everything in the diagram. Frontend assets are deployed separately — UI-only changes do **not** need a CDK redeploy.
 
 ```bash
-# Set AWS profile for the target account (309789829970, us-east-1)
+# Set AWS profile for the target account (000000000000, us-east-1)
 export AWS_PROFILE=<your-profile>
 
 # 1. Infrastructure

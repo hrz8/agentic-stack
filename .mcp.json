@@ -12,14 +12,21 @@
       ],
       "env": {}
     },
-    "strands-agents": {
+    "strands": {
       "type": "stdio",
       "command": "uvx",
       "args": [
         "strands-agents-mcp-server"
       ]
     },
-    "mermaid-mcp": {
+    "shadcn": {
+      "command": "npx",
+      "args": [
+        "shadcn@latest",
+        "mcp"
+      ]
+    },
+    "mermaid": {
       "url": "https://mcp.mermaid.ai/mcp",
       "type": "http"
     }
