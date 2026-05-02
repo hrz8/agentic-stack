@@ -147,12 +147,40 @@ When the user says "update my skills":
 
 1. Run `update` to git-pull all cloned repos and verify symlinks
 
+## New Developer Setup
+
+When a developer clones the repo for the first time, all skill symlinks will be
+broken because `skills/.repos/` is gitignored. One command fixes everything:
+
+```bash
+bash skills/skill-sync/scripts/skill-sync.sh update
+```
+
+```powershell
+.\skills\skill-sync\scripts\skill-sync.ps1 update
+```
+
+This reads `skills/registry.yaml` (committed to git), clones every listed repo
+into `skills/.repos/`, and all existing relative symlinks start resolving.
+
+Consider adding this to your project's README, Makefile, or setup script:
+
+```makefile
+# Makefile
+setup:
+	bash skills/skill-sync/scripts/skill-sync.sh update
+```
+
 ## Important Notes
 
+- All symlinks use **relative paths** so they work across developer machines.
+  Commit the symlinks in `.claude/skills/` and `.agents/skills/` to git — they
+  will resolve correctly for every teammate who clones the repo.
+- Add `skills/.repos/` to `.gitignore` — this directory contains the actual git
+  clones which each developer creates locally via `skill-sync.sh update`.
+- Commit `skills/registry.yaml` to git — this is the manifest that `update`
+  reads to know which repos to clone.
 - The script never modifies SKILL.md files. Cross-references remain as upstream
   GitHub URLs so that `git pull` stays clean with no merge conflicts.
-- Skill names in `.claude/skills/` and `.agents/skills/` are always the bare
-  name (e.g. `react-start`), not `tanstack/react-start`. This matches how
-  Claude Code discovers skills.
-- If two scopes provide a skill with the same name, the script warns and skips
-  the duplicate. Rename via `--name` override if needed.
+- Skill names in `.claude/skills/` and `.agents/skills/` use `<scope>-<name>`
+  format (e.g. `tanstack-react-start`, `anthropic-docx`) to avoid collisions.

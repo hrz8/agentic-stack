@@ -180,8 +180,14 @@ sparse_add() {
     fi
 }
 
+# Compute relative path from one directory to another (portable: macOS + Linux).
+relpath() {
+    python3 -c "import os; print(os.path.relpath('$1', '$2'))"
+}
+
 # Create the scope symlink and the .agents/.claude symlinks.
 # Symlink naming: <scope>-<name> to avoid collisions across scopes.
+# ALL symlinks use relative paths so they work across developer machines.
 create_symlinks() {
     local scope="$1" name="$2" target_dir="$3"
     local link_name="${scope}-${name}"
@@ -195,41 +201,47 @@ create_symlinks() {
         warn "No SKILL.md found in $target_dir — subskill parent? Continuing."
     fi
 
-    # ~/repos/skills/<scope>/<name> -> actual location in clone
+    # skills/<scope>/<name> -> .repos/<owner>/<repo>/<subpath>
     local scope_dir="$SKILL_SYNC_HOME/$scope"
     mkdir -p "$scope_dir"
     local scope_link="$scope_dir/$name"
+    local rel_to_clone
+    rel_to_clone=$(relpath "$target_dir" "$scope_dir")
     if [[ -L "$scope_link" ]]; then
         rm "$scope_link"
     elif [[ -d "$scope_link" ]]; then
         warn "$scope_link exists as directory, skipping"
         return 0
     fi
-    ln -sf "$target_dir" "$scope_link"
-    ok "Linked $scope/$name -> $target_dir"
+    ln -sf "$rel_to_clone" "$scope_link"
+    ok "Linked $scope/$name -> $rel_to_clone"
 
-    # .agents/skills/<scope>-<name> -> scope link
+    # .agents/skills/<scope>-<name> -> ../../skills/<scope>/<name>
     local agents_link="$AGENTS_SKILLS/$link_name"
+    local rel_to_scope
+    rel_to_scope=$(relpath "$scope_link" "$AGENTS_SKILLS")
     if [[ -L "$agents_link" ]]; then
         rm "$agents_link"
     fi
     if [[ -e "$agents_link" ]]; then
         warn ".agents/skills/$link_name already exists (not a symlink), skipping"
     else
-        ln -sf "$scope_link" "$agents_link"
-        ok "Linked .agents/skills/$link_name"
+        ln -sf "$rel_to_scope" "$agents_link"
+        ok "Linked .agents/skills/$link_name -> $rel_to_scope"
     fi
 
-    # .claude/skills/<scope>-<name> -> scope link
+    # .claude/skills/<scope>-<name> -> ../../skills/<scope>/<name>
     local claude_link="$CLAUDE_SKILLS/$link_name"
+    local rel_to_scope_c
+    rel_to_scope_c=$(relpath "$scope_link" "$CLAUDE_SKILLS")
     if [[ -L "$claude_link" ]]; then
         rm "$claude_link"
     fi
     if [[ -e "$claude_link" ]]; then
         warn ".claude/skills/$link_name already exists (not a symlink), skipping"
     else
-        ln -sf "$scope_link" "$claude_link"
-        ok "Linked .claude/skills/$link_name"
+        ln -sf "$rel_to_scope_c" "$claude_link"
+        ok "Linked .claude/skills/$link_name -> $rel_to_scope_c"
     fi
 }
 
@@ -440,6 +452,14 @@ cmd_list() {
     echo "Agents dir: $AGENTS_SKILLS"
     echo "Claude dir: $CLAUDE_SKILLS"
     echo "Registry:   $REGISTRY"
+
+    # Hint if .repos/ is missing (fresh clone)
+    if [[ ! -d "$REPOS_DIR" ]] || [ -z "$(ls -A "$REPOS_DIR" 2>/dev/null)" ]; then
+        echo ""
+        warn "skills/.repos/ is empty or missing — symlinks are broken."
+        warn "Run this to clone all repos and fix symlinks:"
+        warn "  bash skills/skill-sync/scripts/skill-sync.sh update"
+    fi
 }
 
 cmd_remove() {

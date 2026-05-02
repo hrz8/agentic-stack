@@ -143,5 +143,8 @@ vite.config.js.timestamp-*
 vite.config.ts.timestamp-*
 .vite/
 
-# aws cdk output
+# AWS cdk output
 cdk.out
+
+# Agentic
+skills/.repos/

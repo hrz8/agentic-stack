@@ -203,6 +203,22 @@ function New-Symlink {
     New-Item -ItemType SymbolicLink -Path $LinkPath -Target $TargetPath -Force | Out-Null
 }
 
+function Get-RelativePath {
+    param([string]$Target, [string]$Base)
+    # Resolve both to absolute, then compute relative using .NET
+    $absTarget = [System.IO.Path]::GetFullPath($Target)
+    $absBase   = [System.IO.Path]::GetFullPath($Base)
+    # Ensure base ends with separator for URI relative computation
+    if (-not $absBase.EndsWith([System.IO.Path]::DirectorySeparatorChar)) {
+        $absBase += [System.IO.Path]::DirectorySeparatorChar
+    }
+    $uriBase   = [Uri]::new($absBase)
+    $uriTarget = [Uri]::new($absTarget)
+    $rel = $uriBase.MakeRelativeUri($uriTarget).ToString()
+    # Convert URI-style forward slashes to OS path separators, then unescape
+    return [Uri]::UnescapeDataString($rel)
+}
+
 function New-SkillSymlinks {
     param([string]$SymScope, [string]$SymName, [string]$TargetDir)
     $linkName = "$SymScope-$SymName"
@@ -216,22 +232,25 @@ function New-SkillSymlinks {
         Write-Warn "No SKILL.md found in $TargetDir — subskill parent? Continuing."
     }
 
-    # skills/<scope>/<name> -> clone location
+    # skills/<scope>/<name> -> .repos/<owner>/<repo>/<subpath>  (relative)
     $scopeDir = Join-Path $SkillSyncHome $SymScope
     if (-not (Test-Path $scopeDir)) { New-Item -ItemType Directory -Path $scopeDir -Force | Out-Null }
     $scopeLink = Join-Path $scopeDir $SymName
-    New-Symlink -LinkPath $scopeLink -TargetPath $TargetDir
-    Write-Ok "Linked $SymScope/$SymName -> $TargetDir"
+    $relToClone = Get-RelativePath -Target $TargetDir -Base $scopeDir
+    New-Symlink -LinkPath $scopeLink -TargetPath $relToClone
+    Write-Ok "Linked $SymScope/$SymName -> $relToClone"
 
-    # .agents/skills/<scope>-<name> -> scope link
+    # .agents/skills/<scope>-<name> -> ../../skills/<scope>/<name>  (relative)
     $agentsLink = Join-Path $AgentsSkills $linkName
-    New-Symlink -LinkPath $agentsLink -TargetPath $scopeLink
-    Write-Ok "Linked .agents/skills/$linkName"
+    $relToScope = Get-RelativePath -Target $scopeLink -Base $AgentsSkills
+    New-Symlink -LinkPath $agentsLink -TargetPath $relToScope
+    Write-Ok "Linked .agents/skills/$linkName -> $relToScope"
 
-    # .claude/skills/<scope>-<name> -> scope link
+    # .claude/skills/<scope>-<name> -> ../../skills/<scope>/<name>  (relative)
     $claudeLink = Join-Path $ClaudeSkills $linkName
-    New-Symlink -LinkPath $claudeLink -TargetPath $scopeLink
-    Write-Ok "Linked .claude/skills/$linkName"
+    $relToScopeC = Get-RelativePath -Target $scopeLink -Base $ClaudeSkills
+    New-Symlink -LinkPath $claudeLink -TargetPath $relToScopeC
+    Write-Ok "Linked .claude/skills/$linkName -> $relToScopeC"
 }
 
 function Test-IsInstalled {
@@ -379,6 +398,15 @@ function Invoke-List {
     Write-Host "Agents dir: $AgentsSkills"
     Write-Host "Claude dir: $ClaudeSkills"
     Write-Host "Registry:   $Registry"
+
+    # Hint if .repos/ is missing (fresh clone)
+    $reposContent = Get-ChildItem -Path $ReposDir -ErrorAction SilentlyContinue
+    if (-not (Test-Path $ReposDir) -or -not $reposContent) {
+        Write-Host ''
+        Write-Warn 'skills/.repos/ is empty or missing — symlinks are broken.'
+        Write-Warn 'Run this to clone all repos and fix symlinks:'
+        Write-Warn '  .\skills\skill-sync\scripts\skill-sync.ps1 update'
+    }
 }
 
 function Invoke-Remove {
