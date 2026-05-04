@@ -4,7 +4,7 @@ description: Clone, update, and symlink Agent Skills from GitHub repositories in
 license: Apache-2.0
 compatibility: Requires git. Bash (macOS/Linux) or PowerShell 5.1+ (Windows with Developer Mode for symlinks).
 metadata:
-  author: sentinel-tech
+  author: trinity-wizards
   version: "1.0.0"
 ---
 
