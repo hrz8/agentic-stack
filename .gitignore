@@ -47,6 +47,9 @@ web_modules/
 # TypeScript cache
 *.tsbuildinfo
 
+# Track
+.DS_Store
+
 # Optional npm cache directory
 .npm
 
