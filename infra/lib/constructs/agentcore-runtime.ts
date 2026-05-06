@@ -2,7 +2,7 @@ import type { SecretRef, Stage } from '../config';
 import type { AgentCoreMemory } from './agentcore-memory';
 
 import * as agentcore from '@aws-cdk/aws-bedrock-agentcore-alpha';
-import { CfnOutput } from 'aws-cdk-lib';
+import { CfnOutput, Stack } from 'aws-cdk-lib';
 import * as iam from 'aws-cdk-lib/aws-iam';
 import * as secretsmanager from 'aws-cdk-lib/aws-secretsmanager';
 import { Construct } from 'constructs';
@@ -17,10 +17,14 @@ export type AgentCoreRuntimeProps = {
   environmentVariables?: Record<string, string>;
   secrets?: Record<string, SecretRef>;
   memory?: AgentCoreMemory;
+  kbId?: string;
+  kbArn?: string;
 };
 
 export class AgentCoreRuntime extends Construct {
   readonly runtime: agentcore.Runtime;
+  readonly runtimeUrl: string;
+  readonly runtimeArn: string;
   readonly agentName: string;
 
   constructor(scope: Construct, id: string, props: AgentCoreRuntimeProps) {
@@ -36,16 +40,20 @@ export class AgentCoreRuntime extends Construct {
       environmentVariables,
       secrets,
       memory,
+      kbId,
+      kbArn,
     } = props;
 
     this.agentName = agentName;
 
-    // Build environment variables, injecting MEMORY_ID if memory is provided
     const envVars: Record<string, string> = {
       ...environmentVariables,
     };
     if (memory) {
       envVars.MEMORY_ID = memory.memory.memoryId;
+    }
+    if (kbId) {
+      envVars.KB_ID = kbId;
     }
 
     const secretHandles = new Map<string, secretsmanager.ISecret>();
@@ -95,6 +103,16 @@ export class AgentCoreRuntime extends Construct {
       }),
     );
 
+    // Grant Bedrock Retrieve only on own KB ARN (per-Agent isolation)
+    if (kbArn) {
+      this.runtime.addToRolePolicy(
+        new iam.PolicyStatement({
+          actions: ['bedrock:Retrieve'],
+          resources: [kbArn],
+        }),
+      );
+    }
+
     // Grant Memory read/write if memory is provided
     if (memory) {
       memory.memory.grantRead(this.runtime);
@@ -123,15 +141,25 @@ export class AgentCoreRuntime extends Construct {
       description: `${agentName} ${stage} endpoint`,
     });
 
+    this.runtimeUrl = `${agentName} URL`;
+    this.runtimeArn = this.runtime.agentRuntimeArn;
+
+    const stack = Stack.of(this);
     const exportPrefix = `${stage}-${agentName}`;
 
-    new CfnOutput(this, 'RuntimeArn', {
+    new CfnOutput(stack, 'RuntimeUrl', {
+      value: this.runtimeUrl,
+      description: `${agentName} AgentCore Runtime URL`,
+      exportName: `${exportPrefix}-RuntimeUrl`,
+    });
+
+    new CfnOutput(stack, 'RuntimeArn', {
       value: this.runtime.agentRuntimeArn,
       description: `${agentName} AgentCore Runtime ARN`,
       exportName: `${exportPrefix}-RuntimeArn`,
     });
 
-    new CfnOutput(this, 'RuntimeId', {
+    new CfnOutput(stack, 'RuntimeId', {
       value: this.runtime.agentRuntimeId,
       description: `${agentName} AgentCore Runtime ID`,
       exportName: `${exportPrefix}-RuntimeId`,

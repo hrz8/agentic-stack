@@ -57,7 +57,10 @@ export class TwaiStack extends Stack {
       protocol: ProtocolType.HTTP,
       stage,
       description: 'Weather forecast agent with location + forecast tools',
-      environmentVariables: agentEnv.weatherAgent.plaintext,
+      environmentVariables: {
+        ...agentEnv.weatherAgent.plaintext,
+        INTERNAL_WEATHER_AGENT_URL: 'http://placeholder',
+      },
       secrets: agentEnv.weatherAgent.secrets,
       memory: weatherMemory,
     });
@@ -80,6 +83,7 @@ export class TwaiStack extends Stack {
         ...agentEnv.mabbookingAgent.plaintext,
         MAB_TOKEN_STORE: 'dynamodb',
         MAB_OAUTH_TOKEN_TABLE: mabOauthTokenTable.table.tableName,
+        MAB_BOOKING_AGENT_URL: 'http://placeholder',
       },
       secrets: agentEnv.mabbookingAgent.secrets,
       memory: mabMemory,
