@@ -6,6 +6,7 @@ import * as agentcore from '@aws-cdk/aws-bedrock-agentcore-alpha';
 import { Stack } from 'aws-cdk-lib';
 
 import { PerAgentConstruct, type PerAgentConstructProps } from './constructs/per-agent';
+import { pascal } from './helpers/pascal.js';
 
 export interface AgentConfig {
   readonly agentSlug: string;
@@ -41,12 +42,4 @@ export class TwaiTenantStack extends Stack {
       });
     }
   }
-}
-
-function pascal(slug: string): string {
-  return slug
-    .split('-')
-    .filter(s => s.length > 0)
-    .map(s => s[0]!.toUpperCase() + s.slice(1))
-    .join('');
 }

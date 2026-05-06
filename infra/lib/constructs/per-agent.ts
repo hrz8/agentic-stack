@@ -6,6 +6,7 @@ import { Construct } from 'constructs';
 
 import { AgentCoreRuntime, type AgentCoreRuntimeProps } from './agentcore-runtime';
 import { BedrockKnowledgeBaseConstruct, type BedrockKnowledgeBaseConstructProps } from './bedrock-kb';
+import { pascal } from '../helpers/pascal.js';
 
 export interface PerAgentConstructProps {
   readonly tenantSlug: string;
@@ -77,10 +78,3 @@ export class PerAgentConstruct extends Construct {
   }
 }
 
-function pascal(slug: string): string {
-  return slug
-    .split('-')
-    .filter(s => s.length > 0)
-    .map(s => s[0]!.toUpperCase() + s.slice(1))
-    .join('');
-}

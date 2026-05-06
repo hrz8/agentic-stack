@@ -63,7 +63,7 @@ exports[`BedrockKnowledgeBaseConstruct — synthesised template (Dev) > matches 
       ],
       "Properties": {
         "Code": {
-          "S3Bucket": "cdk-hnb659fds-assets-309789829970-us-east-1",
+          "S3Bucket": "cdk-hnb659fds-assets-000000000000-us-east-1",
           "S3Key": "faa95a81ae7d7373f3e1f242268f904eb748d8d0fdd306e8a6fe515a1905a7d6.zip",
         },
         "Description": {
@@ -157,7 +157,7 @@ exports[`BedrockKnowledgeBaseConstruct — synthesised template (Dev) > matches 
             },
           ],
         },
-        "BucketName": "twai-mab-booking-dev-309789829970",
+        "BucketName": "twai-mab-booking-dev-000000000000",
         "PublicAccessBlockConfiguration": {
           "BlockPublicAcls": true,
           "BlockPublicPolicy": true,
@@ -330,8 +330,8 @@ exports[`BedrockKnowledgeBaseConstruct — synthesised template (Dev) > matches 
               ],
               "Effect": "Allow",
               "Resource": [
-                "arn:aws:s3vectors:us-east-1:309789829970:bucket/twai-mab-booking-dev-vec",
-                "arn:aws:s3vectors:us-east-1:309789829970:bucket/twai-mab-booking-dev-vec/index/*",
+                "arn:aws:s3vectors:us-east-1:000000000000:bucket/twai-mab-booking-dev-vec",
+                "arn:aws:s3vectors:us-east-1:000000000000:bucket/twai-mab-booking-dev-vec/index/*",
               ],
               "Sid": "S3VectorsIndexAccess",
             },
@@ -355,10 +355,10 @@ exports[`BedrockKnowledgeBaseConstruct — synthesised template (Dev) > matches 
               "Action": "sts:AssumeRole",
               "Condition": {
                 "ArnLike": {
-                  "aws:SourceArn": "arn:aws:bedrock:us-east-1:309789829970:knowledge-base/*",
+                  "aws:SourceArn": "arn:aws:bedrock:us-east-1:000000000000:knowledge-base/*",
                 },
                 "StringEquals": {
-                  "aws:SourceAccount": "309789829970",
+                  "aws:SourceAccount": "000000000000",
                 },
               },
               "Effect": "Allow",
@@ -576,7 +576,7 @@ exports[`BedrockKnowledgeBaseConstruct — synthesised template (Prod) > matches
             },
           ],
         },
-        "BucketName": "twai-mab-booking-prod-309789829970",
+        "BucketName": "twai-mab-booking-prod-000000000000",
         "PublicAccessBlockConfiguration": {
           "BlockPublicAcls": true,
           "BlockPublicPolicy": true,
@@ -656,7 +656,7 @@ exports[`BedrockKnowledgeBaseConstruct — synthesised template (Prod) > matches
                       {
                         "Ref": "AWS::Partition",
                       },
-                      ":iam::309789829970:root",
+                      ":iam::000000000000:root",
                     ],
                   ],
                 },
@@ -733,8 +733,8 @@ exports[`BedrockKnowledgeBaseConstruct — synthesised template (Prod) > matches
               ],
               "Effect": "Allow",
               "Resource": [
-                "arn:aws:s3vectors:us-east-1:309789829970:bucket/twai-mab-booking-prod-vec",
-                "arn:aws:s3vectors:us-east-1:309789829970:bucket/twai-mab-booking-prod-vec/index/*",
+                "arn:aws:s3vectors:us-east-1:000000000000:bucket/twai-mab-booking-prod-vec",
+                "arn:aws:s3vectors:us-east-1:000000000000:bucket/twai-mab-booking-prod-vec/index/*",
               ],
               "Sid": "S3VectorsIndexAccess",
             },
@@ -773,10 +773,10 @@ exports[`BedrockKnowledgeBaseConstruct — synthesised template (Prod) > matches
               "Action": "sts:AssumeRole",
               "Condition": {
                 "ArnLike": {
-                  "aws:SourceArn": "arn:aws:bedrock:us-east-1:309789829970:knowledge-base/*",
+                  "aws:SourceArn": "arn:aws:bedrock:us-east-1:000000000000:knowledge-base/*",
                 },
                 "StringEquals": {
-                  "aws:SourceAccount": "309789829970",
+                  "aws:SourceAccount": "000000000000",
                 },
               },
               "Effect": "Allow",

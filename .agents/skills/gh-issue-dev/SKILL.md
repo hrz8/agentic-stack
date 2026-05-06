@@ -150,8 +150,6 @@ Closes #<number>
 
 ## Test plan
 - [ ] <verification steps>
-
-🤖 Generated with [Claude Code](https://claude.com/claude-code)
 ```
 
 Use `Closes #<number>` so the issue auto-closes on merge. If the work only partially addresses the issue, use `Refs #<number>` instead and say so.

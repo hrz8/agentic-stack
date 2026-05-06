@@ -9,6 +9,7 @@ import * as s3vectors from 'aws-cdk-lib/aws-s3vectors';
 import { Construct } from 'constructs';
 
 import { Stages } from '../config';
+import { pascal } from '../helpers/pascal.js';
 
 /**
  * S3 Vectors creation strategy: aws-cdk-lib@2.244.0 ships L1
@@ -402,14 +403,6 @@ function validateSlug(field: string, slug: string): void {
       `${field} '${slug}' is invalid. Must match ${SLUG_REGEX} (lowercase kebab, 2–18 chars, start with a letter, end with a letter or digit).`,
     );
   }
-}
-
-function pascal(slug: string): string {
-  return slug
-    .split('-')
-    .filter(s => s.length > 0)
-    .map(s => s[0]!.toUpperCase() + s.slice(1))
-    .join('');
 }
 
 function renderChunkingConfiguration(

@@ -10,7 +10,7 @@ import {
   TITAN_V2_MODEL_ID,
 } from '../bedrock-kb';
 
-const FIXED_ACCOUNT = '309789829970';
+const FIXED_ACCOUNT = '000000000000';
 const FIXED_REGION = 'us-east-1';
 
 function synthDev(): Template {
