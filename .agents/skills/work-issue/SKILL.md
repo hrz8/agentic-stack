@@ -1,16 +1,16 @@
 ---
-name: gh-issue-dev
+name: work-issue
 user-invokable: true
 argument-hint: "<#xxx | <number> | <issue URL>>"
 description: "Token-safe GitHub-issue-to-PR workflow. Use when the user references a GitHub issue (#xxx, a bare number, or an https://github.com/.../issues/N URL) and asks to implement, fix, work on, pick up, or tackle it. Reads the issue WITHOUT exploring code first to keep the context window cheap, runs a short focused interview to clarify ambiguities, then explores targeted code, surfaces discrepancies between the user's intent and the code reality, runs a second interview if needed, plans, implements, and ships a PR with a conventional commit scoped to the issue number. Use this skill instead of jumping straight into code whenever the work is anchored to a GitHub issue — even if the user only says 'do #123' or pastes an issue link."
 ---
 
-# GH Issue Dev — Token-Safe Issue-to-PR Workflow
+# Work Issue — Token-Safe GitHub Issue-to-PR Workflow
 
 A 9-phase, 5-checkpoint workflow. Two ideas drive the shape:
 
 1. **Token-safe** — don't read project source files until you understand the issue and the user's intent. Context is a budget, not a buffer.
-2. **Interview, then reconcile** — clarify with the user *before* exploring, then explore, then surface contradictions between what the user said and what the code actually does, and clarify again. This catches misunderstandings cheaply.
+2. **Interview, then reconcile** — clarify with the user _before_ exploring, then explore, then surface contradictions between what the user said and what the code actually does, and clarify again. This catches misunderstandings cheaply.
 
 Each checkpoint is a hard pause. Never skip one — wait for explicit user input.
 
@@ -27,6 +27,7 @@ If the user pasted a URL, extract the number from it. If a bare number is given,
 **Do not read any project source files yet.** Reading code now is wasted context — you don't yet know which files matter.
 
 From the issue, extract:
+
 - **What** — the requirement / acceptance criteria
 - **Why** — context, user impact, the underlying problem
 - **Constraints** — affected areas, breaking-change risk, linked PRs/issues, labels (e.g. `bug`, `breaking`, `good-first-issue`)
@@ -37,13 +38,14 @@ If the issue is a one-liner with no detail, say so plainly and ask the user to f
 
 Goal: turn the issue into something you could hand to a stranger and have them build the same thing you would.
 
-Reread the issue body and comments. List every ambiguity, missing decision, or unstated assumption. Drop anything you can answer confidently from the issue text alone. From what remains, pick the **3-5 highest-leverage questions** — questions where a different answer would change *what* you build, not just *how*.
+Reread the issue body and comments. List every ambiguity, missing decision, or unstated assumption. Drop anything you can answer confidently from the issue text alone. From what remains, pick the **3-5 highest-leverage questions** — questions where a different answer would change _what_ you build, not just _how_.
 
 Trivia is forbidden. If the answer doesn't change the implementation, don't ask.
 
 Ask **one question at a time**, with a recommended answer attached. Wait for the user's reply before asking the next.
 
 Format:
+
 ```
 Q<n>/<total>: <question>
 Recommended: <your best guess + 1-line reason>
@@ -83,6 +85,7 @@ If there are discrepancies, run a **focused second interview** in the same one-a
 ## Phase 5: Plan — CHECKPOINT 3
 
 Present a concise implementation plan:
+
 - Files to create / modify (with paths)
 - The approach for each change in 1-2 lines
 - Any decisions still open
@@ -101,6 +104,7 @@ Write the code. Follow project conventions — invoke any project-level skills (
 ## Phase 7: Review — CHECKPOINT 4
 
 Present a summary of all changes:
+
 - Files modified / created
 - 1-line description per change
 - Any deviation from the approved plan, with reason
@@ -120,6 +124,7 @@ Conventional commit, with the issue number as the scope:
 - **description**: imperative mood, lowercase, no trailing period
 
 Examples:
+
 ```
 feat(#456): add currency filter to room selection
 fix(#123): handle null response in cart totals
@@ -131,9 +136,11 @@ If multiple commits make sense, reuse the same scope for each and keep each comm
 ## Phase 9: PR — CHECKPOINT 5
 
 Branch name:
+
 ```
 <type>/<issue-number>-<short-slug>
 ```
+
 Example: `feat/456-currency-filter`, `fix/123-null-cart-totals`
 
 **Ask the user to confirm before creating the PR.** Then `gh pr create` with:
@@ -143,12 +150,15 @@ Example: `feat/456-currency-filter`, `fix/123-null-cart-totals`
 
 ```markdown
 ## Summary
+
 - <1-3 bullets: what changed and why>
 
 ## Issue
+
 Closes #<number>
 
 ## Test plan
+
 - [ ] <verification steps>
 ```
 
@@ -157,6 +167,7 @@ Use `Closes #<number>` so the issue auto-closes on merge. If the work only parti
 ## Phase 10: Done
 
 Return to the user:
+
 - The PR URL
 - One-line summary of what was implemented
 - Any follow-ups worth tracking — open questions, tech debt, future issues to file
