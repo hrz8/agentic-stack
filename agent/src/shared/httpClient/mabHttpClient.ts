@@ -3,11 +3,11 @@ import type { AxiosInstance, AxiosRequestConfig, AxiosResponse } from 'axios';
 import { AxiosError } from 'axios';
 
 import { acquireOAuthToken } from '../../domains/mab/auth/oauth.js';
-import { getMabConfig } from '../config.js';
+import { getAgentConfig } from '../config/index.js';
 import { AppError, ERROR_CODE, HTTP_STATUS } from '../errors.js';
 import { createApiClient, wrapAxiosError } from './httpClient.js';
 
-const mabConfig = getMabConfig();
+const mabConfig = getAgentConfig('mab/booking');
 
 export type MabRequestOptions = {
   /** Path-level session token (booking flow only). Sent as `session-token` header. */

@@ -11,12 +11,12 @@
   "scripts": {
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
-    "dev:weatherAgent": "tsx watch src/entries/weatherAgentHttp.ts -- --agent weather --port 8080",
-    "build:weatherAgent": "esbuild src/entries/weatherAgentHttp.ts --bundle --sourcemap --minify --platform=node --packages=external --outfile=dist/entries/weatherAgentHttp.js --format=esm",
-    "docker:weatherAgent": "docker build -f docker/weatherAgent.Dockerfile -t weather-agent .",
-    "dev:mabbookingAgent": "tsx watch src/entries/mabbookingAgentHttp.ts -- --agent mabbooking --port 8081",
-    "build:mabbookingAgent": "esbuild src/entries/mabbookingAgentHttp.ts --bundle --sourcemap --minify --platform=node --packages=external --outfile=dist/entries/mabbookingAgentHttp.js --format=esm",
-    "docker:mabbookingAgent": "docker build -f docker/mabbookingAgent.Dockerfile -t mabbooking-agent .",
+    "dev:demo:weather": "tsx watch src/entries/demoWeatherHttp.ts -- --agent demo/weather --port 8080",
+    "build:demo:weather": "esbuild src/entries/demoWeatherHttp.ts --bundle --sourcemap --minify --platform=node --packages=external --outfile=dist/entries/demoWeatherHttp.js --format=esm",
+    "docker:demo:weather": "docker build -f docker/demo-weather.Dockerfile -t demoweather-agent .",
+    "dev:mab:booking": "tsx watch src/entries/mabBookingHttp.ts -- --agent mab/booking --port 8081",
+    "build:mab:booking": "esbuild src/entries/mabBookingHttp.ts --bundle --sourcemap --minify --platform=node --packages=external --outfile=dist/entries/mabBookingHttp.js --format=esm",
+    "docker:mab:booking": "docker build -f docker/mab-booking.Dockerfile -t mabbooking-agent .",
     "test": "vitest run",
     "test:watch": "vitest"
   },

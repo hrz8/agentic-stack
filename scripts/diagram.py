@@ -13,14 +13,14 @@ from diagrams.aws.database import Dynamodb
 from diagrams.aws.general import InternetAlt1
 from diagrams.aws.ml import Bedrock
 from diagrams.aws.network import CloudFront
-from diagrams.aws.security import KMS, SecretsManager
+from diagrams.aws.security import Cognito, KMS, SecretsManager
 from diagrams.aws.storage import S3
 from diagrams.onprem.client import User
 
 graph_attr = {
     "splines": "ortho",   # right-angle turns
-    "nodesep": "0.6",
-    "ranksep": "1.2",
+    "nodesep": "0.5",
+    "ranksep": "1.0",
     "pad": "0.5",
     "bgcolor": "white",
     "fontsize": "14",
@@ -39,16 +39,31 @@ with Diagram(
         cf = CloudFront("CloudFront")
         spa = S3("SPA Bundle")
 
+    with Cluster("Auth"):
+        cognito = Cognito("Cognito\n(User + Identity Pool)")
+
     with Cluster("Application"):
-        chat = Lambda("Chat Lambda")
+        chat = Lambda("Chat Lambda\n(Function URL)")
         threads = Dynamodb("Thread Table")
 
-    with Cluster("Bedrock AgentCore"):
-        weather = Bedrock("Weather Agent")
-        mab = Bedrock("MAB Booking Agent")
-        memory = Dynamodb("AgentCore Memory")
-
     llm = Bedrock("Claude Sonnet 4")
+
+    # Per-agent: Runtime + Memory + KB are deployed once per (tenant, agent).
+    with Cluster("demo/weather"):
+        demo_runtime = Bedrock("AgentCore Runtime")
+        demo_memory = Bedrock("AgentCore Memory")
+        with Cluster("Knowledge Base"):
+            demo_kb = Bedrock("KB")
+            demo_vec = S3("S3 Vectors\n(bucket + index)")
+            demo_docs = S3("Docs Bucket")
+
+    with Cluster("mab/booking"):
+        mab_runtime = Bedrock("AgentCore Runtime")
+        mab_memory = Bedrock("AgentCore Memory")
+        with Cluster("Knowledge Base"):
+            mab_kb = Bedrock("KB")
+            mab_vec = S3("S3 Vectors\n(bucket + index)")
+            mab_docs = S3("Docs Bucket")
 
     with Cluster("Security"):
         secret = SecretsManager("Secrets Manager")
@@ -59,19 +74,35 @@ with Diagram(
         meteo = InternetAlt1("Open-Meteo")
         mabdsp = InternetAlt1("MAB DSP")
 
+    # SPA delivery (browser loads static assets via CloudFront).
     user >> cf >> spa
-    spa >> chat
+
+    # Chat path (browser POSTs to Lambda Function URL directly; CORS-allowed).
+    spa >> Edge(label="POST /chat") >> chat
+    chat >> Edge(style="dashed", label="GetId / JWT verify") >> cognito
     chat >> threads
-    chat >> weather
-    chat >> mab
+    chat >> Edge(label="InvokeAgentRuntime") >> demo_runtime
+    chat >> Edge(label="InvokeAgentRuntime") >> mab_runtime
 
-    weather >> llm
-    mab >> llm
-    weather >> memory
-    mab >> memory
-    weather >> meteo
-    mab >> mabdsp
+    # demo/weather agent fan-out.
+    demo_runtime >> llm
+    demo_runtime >> demo_memory
+    demo_runtime >> Edge(label="Retrieve") >> demo_kb
+    demo_kb >> demo_vec
+    demo_kb >> demo_docs
+    demo_runtime >> meteo
 
-    mab >> oauth
-    mab >> secret
-    memory >> Edge(style="dashed") >> kms
+    # mab/booking agent fan-out.
+    mab_runtime >> llm
+    mab_runtime >> mab_memory
+    mab_runtime >> Edge(label="Retrieve") >> mab_kb
+    mab_kb >> mab_vec
+    mab_kb >> mab_docs
+    mab_runtime >> mabdsp
+    mab_runtime >> oauth
+    mab_runtime >> secret
+
+    # Prod-only CMK encryption (Memory, KB, Vector bucket, Docs bucket).
+    for node in (demo_memory, demo_kb, demo_vec, demo_docs,
+                 mab_memory, mab_kb, mab_vec, mab_docs):
+        node >> Edge(style="dashed") >> kms

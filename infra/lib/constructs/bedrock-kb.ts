@@ -1,4 +1,4 @@
-import type { Stage } from '../config';
+import type { Stage } from '../config.js';
 
 import { CfnOutput, RemovalPolicy, Stack } from 'aws-cdk-lib';
 import * as bedrock from 'aws-cdk-lib/aws-bedrock';
@@ -8,7 +8,7 @@ import * as s3 from 'aws-cdk-lib/aws-s3';
 import * as s3vectors from 'aws-cdk-lib/aws-s3vectors';
 import { Construct } from 'constructs';
 
-import { Stages } from '../config';
+import { Stages } from '../config.js';
 import { pascal } from '../helpers/pascal.js';
 
 /**
@@ -27,7 +27,7 @@ export const SLUG_REGEX = /^[a-z][a-z0-9-]{0,16}[a-z0-9]$/;
 export const TITAN_V2_MODEL_ID = 'amazon.titan-embed-text-v2:0';
 export const TITAN_V2_DIMENSIONS = 1024;
 
-export interface EmbeddingConfig {
+export type EmbeddingConfig = {
   /** Bedrock embedding model ARN. Region-aware. */
   readonly modelArn: string;
   /** Vector dimensions. Must match the model and the index. */
@@ -36,13 +36,13 @@ export interface EmbeddingConfig {
   readonly dataType: 'FLOAT32';
   /** Distance metric for similarity search. */
   readonly similarityMetric: 'COSINE' | 'EUCLIDEAN';
-}
+};
 
-export interface FixedSizeChunkingConfig {
+export type FixedSizeChunkingConfig = {
   readonly strategy: 'FIXED_SIZE';
   readonly maxTokens: number;
   readonly overlapPercentage: number;
-}
+};
 
 export type ChunkingConfig = FixedSizeChunkingConfig;
 
@@ -53,7 +53,7 @@ export const DEFAULT_CHUNKING_CONFIG: FixedSizeChunkingConfig = {
   overlapPercentage: 20,
 };
 
-export interface S3DataSourceConfig {
+export type S3DataSourceConfig = {
   readonly type: 'S3';
   /** Optional name; defaults to a stable derived name. */
   readonly name?: string;
@@ -67,9 +67,9 @@ export interface S3DataSourceConfig {
   readonly prefix?: string;
   /** Override chunking for this data source. */
   readonly chunkingConfig?: ChunkingConfig;
-}
+};
 
-export interface WebCrawlerDataSourceConfig {
+export type WebCrawlerDataSourceConfig = {
   readonly type: 'WebCrawler';
   readonly name?: string;
   readonly seedUrls: string[];
@@ -80,11 +80,11 @@ export interface WebCrawlerDataSourceConfig {
   readonly maxPages?: number;
   readonly rateLimit?: number;
   readonly chunkingConfig?: ChunkingConfig;
-}
+};
 
 export type DataSourceConfig = S3DataSourceConfig | WebCrawlerDataSourceConfig;
 
-export interface BedrockKnowledgeBaseConstructProps {
+export type BedrockKnowledgeBaseConstructProps = {
   /** Tenant slug — must match SLUG_REGEX (lowercase kebab, 2–18 chars). */
   readonly tenantSlug: string;
   /** Agent slug — must match SLUG_REGEX (lowercase kebab, 2–18 chars). */
@@ -109,7 +109,7 @@ export interface BedrockKnowledgeBaseConstructProps {
    */
   readonly kmsKey?: kms.IKey;
   readonly description?: string;
-}
+};
 
 /**
  * Provisions one Agent's full RAG storage stack:
@@ -119,7 +119,7 @@ export interface BedrockKnowledgeBaseConstructProps {
  *   - IAM ingestion role (least-privilege)
  *   - One or more S3/WebCrawler data sources
  *
- * Composed by `PerAgentConstruct` (Epic 2) into a per-Tenant stack.
+ * Composed by `TenantAgentConstruct` (Epic 2) into a per-Tenant stack.
  *
  * @example
  *   new BedrockKnowledgeBaseConstruct(this, 'MabBookingKb', {
@@ -296,6 +296,14 @@ export class BedrockKnowledgeBaseConstruct extends Construct {
       },
     });
     this.knowledgeBase.addDependency(this.vectorIndex);
+
+    // KB must wait for the role's DefaultPolicy — Bedrock validates s3vectors
+    // permissions at create time, and the roleArn ref alone doesn't pull in
+    // the inline policy.
+    const defaultPolicy = this.kbRole.node.tryFindChild('DefaultPolicy');
+    if (defaultPolicy) {
+      this.knowledgeBase.node.addDependency(defaultPolicy);
+    }
 
     this.kbId = this.knowledgeBase.attrKnowledgeBaseId;
     this.kbArn = this.knowledgeBase.attrKnowledgeBaseArn;

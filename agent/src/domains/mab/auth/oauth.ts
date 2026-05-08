@@ -1,10 +1,10 @@
 import axios from 'axios';
 
-import { getMabConfig } from '../../../shared/config.js';
+import { getAgentConfig } from '../../../shared/config/index.js';
 import { AppError, ERROR_CODE, HTTP_STATUS } from '../../../shared/errors.js';
 import { createTokenStore } from './tokenStore.js';
 
-const mabConfig = getMabConfig();
+const mabConfig = getAgentConfig('mab/booking');
 const store = createTokenStore();
 
 const EXPIRY_SAFETY_MS = 60_000;

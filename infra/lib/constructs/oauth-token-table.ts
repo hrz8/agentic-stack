@@ -1,10 +1,10 @@
-import type { Stage } from '../config';
+import type { Stage } from '../config.js';
 
 import { CfnOutput, RemovalPolicy } from 'aws-cdk-lib';
 import * as dynamodb from 'aws-cdk-lib/aws-dynamodb';
 import { Construct } from 'constructs';
 
-import { Stages } from '../config';
+import { Stages } from '../config.js';
 
 /**
  * Shared OAuth token cache for agents whose upstreams require

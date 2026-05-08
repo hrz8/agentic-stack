@@ -1,10 +1,10 @@
 import type { GeocodingNameResult, GeocodingZipResult, OpenMeteoForecastRaw } from './types.js';
 
-import { getWeatherConfig } from '../../shared/config.js';
-import { createApiClient, formatAxiosError } from '../../shared/httpClient/httpClient.js';
+import { getAgentConfig } from '../../../shared/config/index.js';
+import { createApiClient, formatAxiosError } from '../../../shared/httpClient/httpClient.js';
 import { WEATHER_FIELDS } from './constants.js';
 
-const weatherConfig = getWeatherConfig();
+const weatherConfig = getAgentConfig('demo/weather');
 
 const geocodingClient = createApiClient({
   baseURL: weatherConfig.WEATHER_GEOCODING_BASE_URL,

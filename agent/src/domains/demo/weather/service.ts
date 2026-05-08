@@ -1,6 +1,6 @@
 import type { GeoLocation, OpenMeteoCurrentRaw, OpenMeteoHourlyRaw, Period, WeatherData, WeatherForecast } from './types.js';
 
-import { AppError, ERROR_CODE, HTTP_STATUS } from '../../shared/errors.js';
+import { AppError, ERROR_CODE, HTTP_STATUS } from '../../../shared/errors.js';
 import { PERIOD_HOURS, WMO_WEATHER_CODES, ZIP_CODE_PATTERN } from './constants.js';
 import {
   fetchForecast,

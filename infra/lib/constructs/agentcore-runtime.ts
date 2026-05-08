@@ -1,5 +1,6 @@
-import type { SecretRef, Stage } from '../config';
-import type { AgentCoreMemory } from './agentcore-memory';
+import type { Stage } from '../config.js';
+import type { SecretRef } from '../helpers/agent-env.js';
+import type { AgentCoreMemory } from './agentcore-memory.js';
 
 import * as agentcore from '@aws-cdk/aws-bedrock-agentcore-alpha';
 import { CfnOutput, Stack } from 'aws-cdk-lib';
@@ -23,7 +24,6 @@ export type AgentCoreRuntimeProps = {
 
 export class AgentCoreRuntime extends Construct {
   readonly runtime: agentcore.Runtime;
-  readonly runtimeUrl: string;
   readonly runtimeArn: string;
   readonly agentName: string;
 
@@ -103,7 +103,7 @@ export class AgentCoreRuntime extends Construct {
       }),
     );
 
-    // Grant Bedrock Retrieve only on own KB ARN (per-Agent isolation)
+    // Grant Bedrock Retrieve only on own KB ARN (Tenant's Agent isolation)
     if (kbArn) {
       this.runtime.addToRolePolicy(
         new iam.PolicyStatement({
@@ -141,17 +141,10 @@ export class AgentCoreRuntime extends Construct {
       description: `${agentName} ${stage} endpoint`,
     });
 
-    this.runtimeUrl = `${agentName} URL`;
     this.runtimeArn = this.runtime.agentRuntimeArn;
 
     const stack = Stack.of(this);
-    const exportPrefix = `${stage}-${agentName}`;
-
-    new CfnOutput(stack, 'RuntimeUrl', {
-      value: this.runtimeUrl,
-      description: `${agentName} AgentCore Runtime URL`,
-      exportName: `${exportPrefix}-RuntimeUrl`,
-    });
+    const exportPrefix = `${stage}-${agentName.replace(/_/g, '-')}`;
 
     new CfnOutput(stack, 'RuntimeArn', {
       value: this.runtime.agentRuntimeArn,

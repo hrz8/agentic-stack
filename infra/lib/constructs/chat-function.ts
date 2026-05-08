@@ -1,9 +1,9 @@
-import type { Stage } from '../config';
-import type { AgentCoreRuntime } from './agentcore-runtime';
-import type { CognitoAuth } from './cognito';
-import type { ThreadTable } from './thread-table';
+import type { Stage } from '../config.js';
+import type { TenantConfig } from '../types/tenant.js';
+import type { CognitoAuth } from './cognito.js';
+import type { ThreadTable } from './thread-table.js';
 
-import { CfnOutput, Duration, Stack } from 'aws-cdk-lib';
+import { CfnOutput, Duration, Fn, Stack } from 'aws-cdk-lib';
 import * as iam from 'aws-cdk-lib/aws-iam';
 import * as lambda from 'aws-cdk-lib/aws-lambda';
 import { Construct } from 'constructs';
@@ -14,17 +14,18 @@ const LWA_LAYER_VERSION = 27;
 
 export type ChatFunctionProps = {
   stage: Stage;
-  agentRuntimes: AgentCoreRuntime[];
+  tenants: TenantConfig[];
   cognitoAuth: CognitoAuth;
   threadTable: ThreadTable;
   enableFunctionUrl?: boolean;
   additionalAllowedOrigins?: string[];
 };
 
-// 'weatherAgent' -> 'WEATHER_AGENT_ARN'.
-// 'mabbookingAgent' -> 'MABBOOKING_AGENT_ARN'.
-function agentArnEnvKey(agentName: string): string {
-  return `${agentName.replace(/([A-Z])/g, '_$1').toUpperCase()}_ARN`;
+// 'demo' + 'weather' -> 'DEMO_WEATHER'. Used as the env var prefix the backend
+// reads (`DEMO_WEATHER_AGENT_ARN`); the backend builds the SigV4 endpoint from
+// the ARN at runtime, so no AGENT_URL env is wired here.
+function envPrefix(tenantSlug: string, agentSlug: string): string {
+  return `${tenantSlug}_${agentSlug}`.toUpperCase().replace(/[^A-Z0-9_]/g, '_');
 }
 
 export class ChatFunction extends Construct {
@@ -36,15 +37,24 @@ export class ChatFunction extends Construct {
 
     const {
       stage,
-      agentRuntimes,
+      tenants,
       cognitoAuth,
       threadTable,
       enableFunctionUrl,
       additionalAllowedOrigins = [],
     } = props;
 
-    const agentArnEnv: Record<string, string> = Object.fromEntries(
-      agentRuntimes.map(r => [agentArnEnvKey(r.agentName), r.runtime.agentRuntimeArn]),
+    const tenantAgents = tenants.flatMap(t =>
+      t.agents.map(a => ({ tenantSlug: t.slug, agentSlug: a.agentSlug })),
+    );
+
+    // One <PREFIX>_AGENT_ARN per tenant agent, imported from the tenant stack.
+    // The backend resolves the SigV4 endpoint from the ARN — no URL needed.
+    const tenantAgentEnv: Record<string, string> = Object.fromEntries(
+      tenantAgents.map(({ tenantSlug, agentSlug }) => [
+        `${envPrefix(tenantSlug, agentSlug)}_AGENT_ARN`,
+        Fn.importValue(`${stage}-${tenantSlug}-${agentSlug}-RuntimeArn`),
+      ]),
     );
 
     const region = Stack.of(this).region;
@@ -67,21 +77,18 @@ export class ChatFunction extends Construct {
         // Lambda Web Adapter wiring
         AWS_LAMBDA_EXEC_WRAPPER: '/opt/bootstrap',
         AWS_LWA_PORT: '3000',
-        // Stream response bytes from the app as Lambda produces them (SSE for
-        // CopilotKit). Must pair with Function URL invokeMode RESPONSE_STREAM.
-        AWS_LWA_INVOKE_MODE: 'response_stream',
+        AWS_LWA_INVOKE_MODE: lambda.InvokeMode.RESPONSE_STREAM.toLowerCase(),
         RUN_IN_LAMBDA: 'true',
         NODE_ENV: 'production',
         // Decode minified stack traces against the bundled .map file.
         NODE_OPTIONS: '--enable-source-maps',
-
-        // Backend config (see backend/src/shared/config.ts) — one
-        // <AGENTNAME>_ARN env var per registered agent runtime.
-        ...agentArnEnv,
+        // Cross-function environment variables:
         COGNITO_USER_POOL_ID: cognitoAuth.userPool.userPoolId,
         COGNITO_USER_POOL_CLIENT_ID: cognitoAuth.userPoolClient.userPoolClientId,
         COGNITO_IDENTITY_POOL_ID: cognitoAuth.identityPool.ref,
         THREAD_TABLE_NAME: threadTable.table.tableName,
+        // Other environment variables (non-Cognito, non-Dynamo) can be added here as needed.
+        // For secrets, use Secrets Manager and reference them via dynamic references.
         RUNNER_TYPE: 'dynamodb',
         // Selects which ActorResolver the backend wires up:
         //   - `header`  → reads X-Actor-Id (default, no auth required)
@@ -90,12 +97,24 @@ export class ChatFunction extends Construct {
         //   - `cognito` → JWT sub → X-Identity-Id → GetId fallback
         // See docs/cognito-auth-plan.md.
         ACTOR_RESOLVER: 'header',
+        // Per-tenant agent URL/ARN pairs imported from TwaiTenantStack outputs
+        // (export name shape: `${stage}-${tenantSlug}-${agentSlug}-Runtime{Url,Arn}`).
+        ...tenantAgentEnv,
       },
     });
 
-    // Grant permission to invoke each AgentCore Runtime
-    for (const r of agentRuntimes) {
-      r.runtime.grantInvoke(this.fn);
+    // InvokeAgentRuntime authorizes against both the runtime ARN and the
+    // runtime-endpoint ARN; granting only one half fails AccessDenied.
+    if (tenantAgents.length > 0) {
+      this.fn.addToRolePolicy(
+        new iam.PolicyStatement({
+          actions: ['bedrock-agentcore:InvokeAgentRuntime'],
+          resources: tenantAgents.flatMap(({ tenantSlug, agentSlug }) => {
+            const runtimeArn = Fn.importValue(`${stage}-${tenantSlug}-${agentSlug}-RuntimeArn`);
+            return [runtimeArn, Fn.join('', [runtimeArn, '/runtime-endpoint/*'])];
+          }),
+        }),
+      );
     }
 
     // Grant permission to call Cognito Identity Pool (GetId for anonymous identity generation)
@@ -121,8 +140,6 @@ export class ChatFunction extends Construct {
     if (enableFunctionUrl) {
       this.functionUrl = this.fn.addFunctionUrl({
         authType: lambda.FunctionUrlAuthType.NONE,
-        // Pair with AWS_LWA_INVOKE_MODE=response_stream so CopilotKit's SSE
-        // events reach the browser as they're produced, not buffered until done.
         invokeMode: lambda.InvokeMode.RESPONSE_STREAM,
         cors: {
           allowedOrigins: ['http://localhost:3000', ...additionalAllowedOrigins],

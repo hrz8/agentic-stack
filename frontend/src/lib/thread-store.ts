@@ -6,7 +6,7 @@
  *   store.getThreadId();
  *   store.getActorId();
  *   store.getAgentId();
- *   store.setAgentId('mabbookingAgent');
+ *   store.setAgentId('mabBookingAgent');
  *   store.clear();   // resets thread only (actor + agent persist)
  */
 

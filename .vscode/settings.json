@@ -14,4 +14,9 @@
     "typescriptreact"
   ],
   "typescript.preferences.importModuleSpecifierEnding": "js",
+  "files.exclude": {
+    "infra/**/*.d.ts": true,
+    "infra/**/*.js.map": true,
+    "infra/**/*.js": true,
+  }
 }

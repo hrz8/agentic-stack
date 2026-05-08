@@ -9,7 +9,7 @@ RUN npm ci
 COPY agent/tsconfig.json ./
 COPY agent/src/ ./src/
 
-RUN npm run build:weatherAgent
+RUN npm run build:mab:booking
 
 # Production stage
 FROM --platform=linux/arm64 public.ecr.aws/docker/library/node:24-slim
@@ -23,6 +23,6 @@ COPY --from=build /app/dist ./dist
 
 EXPOSE 8080
 
-ENV AGENT_ID=weather
+ENV AGENT_ID="mab/booking"
 
-CMD ["node", "dist/entries/weatherAgentHttp.js", "--port", "8080"]
+CMD ["node", "dist/entries/mabBookingHttp.js", "--port", "8080"]

@@ -5,7 +5,7 @@ import { RemovalPolicy } from 'aws-cdk-lib';
 import * as kms from 'aws-cdk-lib/aws-kms';
 import * as ssm from 'aws-cdk-lib/aws-ssm';
 
-import { Stages } from './config';
+import { Stages } from './config.js';
 
 const SSM_PREFIX = '/Twai';
 

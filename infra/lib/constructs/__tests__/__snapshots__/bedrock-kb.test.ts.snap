@@ -1,6 +1,6 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
-exports[`BedrockKnowledgeBaseConstruct — synthesised template (Dev) > matches the locked snapshot 1`] = `
+exports[`bedrockKnowledgeBaseConstruct — synthesised template (Dev) > matches the locked snapshot 1`] = `
 {
   "Outputs": {
     "MabBookingDocsBucket": {
@@ -375,6 +375,7 @@ exports[`BedrockKnowledgeBaseConstruct — synthesised template (Dev) > matches 
     },
     "MabBookingKbKnowledgeBase9492D43E": {
       "DependsOn": [
+        "MabBookingKbKbRoleDefaultPolicy212D35B4",
         "MabBookingKbVectorIndex4A6C4180",
       ],
       "Properties": {
@@ -469,7 +470,7 @@ exports[`BedrockKnowledgeBaseConstruct — synthesised template (Dev) > matches 
 }
 `;
 
-exports[`BedrockKnowledgeBaseConstruct — synthesised template (Prod) > matches the locked snapshot 1`] = `
+exports[`bedrockKnowledgeBaseConstruct — synthesised template (Prod) > matches the locked snapshot 1`] = `
 {
   "Outputs": {
     "MabBookingDocsBucket": {
@@ -793,6 +794,7 @@ exports[`BedrockKnowledgeBaseConstruct — synthesised template (Prod) > matches
     },
     "MabBookingKbKnowledgeBase9492D43E": {
       "DependsOn": [
+        "MabBookingKbKbRoleDefaultPolicy212D35B4",
         "MabBookingKbVectorIndex4A6C4180",
       ],
       "Properties": {

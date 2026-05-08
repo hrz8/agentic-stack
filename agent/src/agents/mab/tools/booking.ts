@@ -3,8 +3,8 @@ import type { JSONValue } from '@strands-agents/sdk';
 import { tool } from '@strands-agents/sdk';
 import { z } from 'zod';
 
-import * as bookingService from '../../domains/mab/booking/service.js';
-import { AppError } from '../../shared/errors.js';
+import * as bookingService from '../../../domains/mab/booking/service.js';
+import { AppError } from '../../../shared/errors.js';
 import {
   AirBoundId,
   CartId,

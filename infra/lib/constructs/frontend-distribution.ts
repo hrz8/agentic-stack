@@ -1,10 +1,10 @@
-import type { Stage } from '../config';
+import type { Stage } from '../config.js';
 
 import { CfnOutput, Fn, RemovalPolicy } from 'aws-cdk-lib';
 import {
   CachePolicy,
-  Distribution,
   Function as CloudFrontFunction,
+  Distribution,
   FunctionCode,
   FunctionEventType,
   FunctionRuntime,
@@ -16,7 +16,7 @@ import { S3BucketOrigin } from 'aws-cdk-lib/aws-cloudfront-origins';
 import { BlockPublicAccess, Bucket, BucketEncryption } from 'aws-cdk-lib/aws-s3';
 import { Construct } from 'constructs';
 
-import { Stages } from '../config';
+import { Stages } from '../config.js';
 
 export type FrontendDistributionProps = {
   stage: Stage;

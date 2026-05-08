@@ -3,8 +3,8 @@ import type { JSONValue } from '@strands-agents/sdk';
 import { tool } from '@strands-agents/sdk';
 import { z } from 'zod';
 
-import * as checkinService from '../../domains/mab/checkin/service.js';
-import { AppError } from '../../shared/errors.js';
+import * as checkinService from '../../../domains/mab/checkin/service.js';
+import { AppError } from '../../../shared/errors.js';
 import { JourneyId, TravelerId } from './schemas.js';
 
 function errorString(err: unknown): string {

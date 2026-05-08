@@ -1,9 +1,9 @@
-import type { CreateAgentOptions } from './types.js';
+import type { CreateAgentOptions } from '../types.js';
 
 import { Agent, BedrockModel } from '@strands-agents/sdk';
 
-import { AWS_REGION } from '../shared/config.js';
-import { getCurrentDatetimeTool } from '../tools/datetime.js';
+import { AWS_REGION } from '../../shared/config/index.js';
+import { getCurrentDatetimeTool } from '../../tools/datetime.js';
 import {
   addCartContactTool,
   createCartTool,
@@ -17,7 +17,7 @@ import {
   searchFlightsOutboundTool,
   updateCartContactTool,
   updateCartTravelerTool,
-} from '../tools/mab/booking.js';
+} from './tools/booking.js';
 import {
   acceptCheckinTool,
   generateBoardingPassTool,
@@ -27,7 +27,7 @@ import {
   retrieveJourneyTool,
   sendBoardingPassEmailTool,
   updateRegulatoryDetailsTool,
-} from '../tools/mab/checkin.js';
+} from './tools/checkin.js';
 
 const MAB_BOOKING_AGENT_MODEL = 'us.anthropic.claude-sonnet-4-20250514-v1:0';
 

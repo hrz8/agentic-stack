@@ -6,45 +6,45 @@ Per ADR-0002, each (Tenant, Agent) pair owns exactly one KB, one docs bucket, an
 
 ## Defaults
 
-| | Value | Source |
-|---|---|---|
-| Embedding model | Titan V2 (`amazon.titan-embed-text-v2:0`) | awslabs reference |
-| Dimensions | 1024 (FLOAT32, cosine) | awslabs reference |
-| Chunking | Fixed-size, 300 tokens, 20% overlap | awslabs reference |
-| Storage | S3 Vectors (no OpenSearch idle floor) | PRD-01 |
-| Default data source | One S3 source named `primary` against the docs bucket | this construct |
+|                     | Value                                                 | Source            |
+| ------------------- | ----------------------------------------------------- | ----------------- |
+| Embedding model     | Titan V2 (`amazon.titan-embed-text-v2:0`)             | awslabs reference |
+| Dimensions          | 1024 (FLOAT32, cosine)                                | awslabs reference |
+| Chunking            | Fixed-size, 300 tokens, 20% overlap                   | awslabs reference |
+| Storage             | S3 Vectors (no OpenSearch idle floor)                 | PRD-01            |
+| Default data source | One S3 source named `primary` against the docs bucket | this construct    |
 
 ## Stage parameterisation
 
-| | Dev | Prod |
-|---|---|---|
-| Removal policy | `DESTROY` (auto-delete bucket contents on `cdk destroy`) | `RETAIN` |
-| Encryption | AWS-managed (S3 SSE-S3, vector bucket AES256) | CMK from `kmsKey` prop, fallback per-Agent CMK if omitted |
-| Versioning | off | on (docs bucket) |
+|                | Dev                                                      | Prod                                                      |
+| -------------- | -------------------------------------------------------- | --------------------------------------------------------- |
+| Removal policy | `DESTROY` (auto-delete bucket contents on `cdk destroy`) | `RETAIN`                                                  |
+| Encryption     | AWS-managed (S3 SSE-S3, vector bucket AES256)            | CMK from `kmsKey` prop, fallback per-Agent CMK if omitted |
+| Versioning     | off                                                      | on (docs bucket)                                          |
 
 ## Inputs
 
 ```ts
 interface BedrockKnowledgeBaseConstructProps {
-  tenantSlug: string;                       // ^[a-z][a-z0-9-]{0,16}[a-z0-9]$
-  agentSlug: string;                        // same grammar
-  stage: 'Dev' | 'Prod';
-  embeddingConfig?: EmbeddingConfig;        // default: Titan V2 1024/F32/COSINE
-  chunkingConfig?: ChunkingConfig;          // default: FIXED_SIZE 300/20%
-  dataSourceConfigs?: DataSourceConfig[];   // default: one S3 source on docs bucket
-  kmsKey?: kms.IKey;                        // Prod only; auto-fallback if omitted
+  tenantSlug: string; // ^[a-z][a-z0-9-]{0,16}[a-z0-9]$
+  agentSlug: string; // same grammar
+  stage: "Dev" | "Prod";
+  embeddingConfig?: EmbeddingConfig; // default: Titan V2 1024/F32/COSINE
+  chunkingConfig?: ChunkingConfig; // default: FIXED_SIZE 300/20%
+  dataSourceConfigs?: DataSourceConfig[]; // default: one S3 source on docs bucket
+  kmsKey?: kms.IKey; // Prod only; auto-fallback if omitted
   description?: string;
 }
 ```
 
 ## Outputs
 
-| Property | Type | CFN logical ID | CFN export name |
-|---|---|---|---|
-| `kbId` | `string` | `<TenantPascal><AgentPascal>KbId` | `<Stage>-<tenant>-<agent>-KbId` |
-| `kbArn` | `string` | `<TenantPascal><AgentPascal>KbArn` | `<Stage>-<tenant>-<agent>-KbArn` |
+| Property     | Type         | CFN logical ID                          | CFN export name                       |
+| ------------ | ------------ | --------------------------------------- | ------------------------------------- |
+| `kbId`       | `string`     | `<TenantPascal><AgentPascal>KbId`       | `<Stage>-<tenant>-<agent>-KbId`       |
+| `kbArn`      | `string`     | `<TenantPascal><AgentPascal>KbArn`      | `<Stage>-<tenant>-<agent>-KbArn`      |
 | `docsBucket` | `s3.IBucket` | `<TenantPascal><AgentPascal>DocsBucket` | `<Stage>-<tenant>-<agent>-DocsBucket` |
-| `kbRoleArn` | `string` | `<TenantPascal><AgentPascal>KbRoleArn` | `<Stage>-<tenant>-<agent>-KbRoleArn` |
+| `kbRoleArn`  | `string`     | `<TenantPascal><AgentPascal>KbRoleArn`  | `<Stage>-<tenant>-<agent>-KbRoleArn`  |
 
 Plus the underlying `knowledgeBase`, `kbRole`, `vectorBucket`, `vectorIndex`, `dataSources[]` for advanced composition.
 
@@ -53,16 +53,17 @@ Plus the underlying `knowledgeBase`, `kbRole`, `vectorBucket`, `vectorIndex`, `d
 ### Minimum: one Agent, defaults everywhere
 
 ```ts
-import { BedrockKnowledgeBaseConstruct } from './constructs/bedrock-kb';
+import { BedrockKnowledgeBaseConstruct } from "./constructs/bedrock-kb";
 
-new BedrockKnowledgeBaseConstruct(this, 'MabBookingKb', {
-  tenantSlug: 'mab',
-  agentSlug: 'booking',
-  stage: 'Dev',
+new BedrockKnowledgeBaseConstruct(this, "MabBookingKb", {
+  tenantSlug: "mab",
+  agentSlug: "booking",
+  stage: "Dev",
 });
 ```
 
 This produces:
+
 - S3 docs bucket `twai-mab-booking-dev-<accountId>`
 - S3 Vectors bucket `twai-mab-booking-dev-vec`
 - S3 Vectors index `mab-booking-idx` (1024-dim, FLOAT32, cosine)
@@ -73,18 +74,23 @@ This produces:
 ### Add a public-docs S3 prefix and a web crawler
 
 ```ts
-new BedrockKnowledgeBaseConstruct(this, 'AcmeAssistantKb', {
-  tenantSlug: 'acme',
-  agentSlug: 'assistant',
-  stage: 'Dev',
+new BedrockKnowledgeBaseConstruct(this, "AcmeAssistantKb", {
+  tenantSlug: "acme",
+  agentSlug: "assistant",
+  stage: "Dev",
   dataSourceConfigs: [
-    { type: 'S3', name: 'primary' },                                   // docs bucket
-    { type: 'S3', name: 'public-docs', bucket: sharedPublicDocsBucket, prefix: 'acme/' },
+    { type: "S3", name: "primary" }, // docs bucket
     {
-      type: 'WebCrawler',
-      name: 'help-site',
-      seedUrls: ['https://help.acme.example/'],
-      scope: 'HOST_ONLY',
+      type: "S3",
+      name: "public-docs",
+      bucket: sharedPublicDocsBucket,
+      prefix: "acme/",
+    },
+    {
+      type: "WebCrawler",
+      name: "help-site",
+      seedUrls: ["https://help.acme.example/"],
+      scope: "HOST_ONLY",
       maxPages: 5000,
       rateLimit: 60,
     },
@@ -97,10 +103,10 @@ Note: when `dataSourceConfigs` is provided, it **fully replaces** the default �
 ### Adding a second Tenant — copy-paste, swap slugs
 
 ```ts
-new BedrockKnowledgeBaseConstruct(this, 'MyClientHelpdeskKb', {
-  tenantSlug: 'myclient',
-  agentSlug: 'helpdesk',
-  stage: 'Dev',
+new BedrockKnowledgeBaseConstruct(this, "MyClientHelpdeskKb", {
+  tenantSlug: "myclient",
+  agentSlug: "helpdesk",
+  stage: "Dev",
 });
 ```
 
@@ -109,12 +115,14 @@ That's it — no IAM, no bucket, no naming to figure out by hand.
 ### Prod with a stack-level CMK injected by the parent
 
 ```ts
-const stackKey = new kms.Key(this, 'TenantStackKey', { /* ... */ });
+const stackKey = new kms.Key(this, "TenantStackKey", {
+  /* ... */
+});
 
-new BedrockKnowledgeBaseConstruct(this, 'MabBookingKb', {
-  tenantSlug: 'mab',
-  agentSlug: 'booking',
-  stage: 'Prod',
+new BedrockKnowledgeBaseConstruct(this, "MabBookingKb", {
+  tenantSlug: "mab",
+  agentSlug: "booking",
+  stage: "Prod",
   kmsKey: stackKey,
 });
 ```
@@ -124,15 +132,15 @@ If `kmsKey` is omitted in Prod, the construct creates a per-Agent CMK as a fallb
 ### Override the embedding model
 
 ```ts
-new BedrockKnowledgeBaseConstruct(this, 'KbWithCohere', {
-  tenantSlug: 'mab',
-  agentSlug: 'booking',
-  stage: 'Dev',
+new BedrockKnowledgeBaseConstruct(this, "KbWithCohere", {
+  tenantSlug: "mab",
+  agentSlug: "booking",
+  stage: "Dev",
   embeddingConfig: {
     modelArn: `arn:aws:bedrock:us-east-1::foundation-model/cohere.embed-english-v3`,
     dimensions: 1024,
-    dataType: 'FLOAT32',
-    similarityMetric: 'COSINE',
+    dataType: "FLOAT32",
+    similarityMetric: "COSINE",
   },
 });
 ```
@@ -144,17 +152,17 @@ The embedding `dimensions` value is propagated into the S3 Vectors index dimensi
 ```ts
 type DataSourceConfig =
   | {
-      type: 'S3';
+      type: "S3";
       name?: string;
-      bucket?: s3.IBucket;             // defaults to docsBucket
-      prefix?: string;                 // single inclusion prefix
+      bucket?: s3.IBucket; // defaults to docsBucket
+      prefix?: string; // single inclusion prefix
       chunkingConfig?: ChunkingConfig;
     }
   | {
-      type: 'WebCrawler';
+      type: "WebCrawler";
       name?: string;
       seedUrls: string[];
-      scope?: 'HOST_ONLY' | 'SUBDOMAINS';
+      scope?: "HOST_ONLY" | "SUBDOMAINS";
       inclusionFilters?: string[];
       exclusionFilters?: string[];
       maxPages?: number;
@@ -170,6 +178,7 @@ Confluence and SharePoint are deferred (see PRD-00 §Out of scope).
 The KB ingestion role is assumed only by `bedrock.amazonaws.com` and only when `aws:SourceAccount` matches this account and `aws:SourceArn` is a Bedrock KB ARN — so other services and other accounts cannot borrow it.
 
 The role's policy contains exactly:
+
 - `bedrock:InvokeModel` on the embedding model ARN only
 - `s3:GetObject`, `s3:ListBucket` on the docs bucket only
 - `s3vectors:{GetIndex,PutVectors,GetVectors,QueryVectors,DeleteVectors,ListVectors}` on the vector bucket and its indexes only

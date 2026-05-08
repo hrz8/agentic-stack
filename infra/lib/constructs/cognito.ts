@@ -1,10 +1,10 @@
-import type { Stage } from '../config';
+import type { Stage } from '../config.js';
 
 import { CfnOutput, RemovalPolicy } from 'aws-cdk-lib';
 import * as cognito from 'aws-cdk-lib/aws-cognito';
 import { Construct } from 'constructs';
 
-import { Stages } from '../config';
+import { Stages } from '../config.js';
 
 export type CognitoAuthProps = {
   stage: Stage;

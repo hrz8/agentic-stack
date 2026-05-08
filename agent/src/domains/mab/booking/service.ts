@@ -10,11 +10,11 @@ import type {
   RawFlightSearchResponse,
 } from './types.js';
 
-import { getMabConfig } from '../../../shared/config.js';
+import { getAgentConfig } from '../../../shared/config/index.js';
 import { AppError, ERROR_CODE, HTTP_STATUS } from '../../../shared/errors.js';
 import * as repo from './repository.js';
 
-const mabConfig = getMabConfig();
+const mabConfig = getAgentConfig('mab/booking');
 
 export async function initializeBookingSession(
   body: FlightSearchBody,

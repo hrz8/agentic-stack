@@ -8,7 +8,7 @@ import {
   SLUG_REGEX,
   TITAN_V2_DIMENSIONS,
   TITAN_V2_MODEL_ID,
-} from '../bedrock-kb';
+} from '../bedrock-kb.js';
 
 const FIXED_ACCOUNT = '000000000000';
 const FIXED_REGION = 'us-east-1';
@@ -39,19 +39,19 @@ function synthProd(): Template {
   return Template.fromStack(stack);
 }
 
-describe('BedrockKnowledgeBaseConstruct — synthesised template (Dev)', () => {
+describe('bedrockKnowledgeBaseConstruct — synthesised template (Dev)', () => {
   it('matches the locked snapshot', () => {
     expect(synthDev().toJSON()).toMatchSnapshot();
   });
 });
 
-describe('BedrockKnowledgeBaseConstruct — synthesised template (Prod)', () => {
+describe('bedrockKnowledgeBaseConstruct — synthesised template (Prod)', () => {
   it('matches the locked snapshot', () => {
     expect(synthProd().toJSON()).toMatchSnapshot();
   });
 });
 
-describe('BedrockKnowledgeBaseConstruct — resource composition', () => {
+describe('bedrockKnowledgeBaseConstruct — resource composition', () => {
   it('provisions the full KB stack: docs bucket, vector bucket, vector index, KB, role, default S3 data source', () => {
     const t = synthDev();
     t.resourceCountIs('AWS::S3::Bucket', 1);
@@ -74,7 +74,7 @@ describe('BedrockKnowledgeBaseConstruct — resource composition', () => {
   });
 });
 
-describe('BedrockKnowledgeBaseConstruct — defaults match awslabs reference', () => {
+describe('bedrockKnowledgeBaseConstruct — defaults match awslabs reference', () => {
   it('uses Titan V2 (1024-dim, FLOAT32) embedding by default', () => {
     synthDev().hasResourceProperties('AWS::Bedrock::KnowledgeBase', {
       KnowledgeBaseConfiguration: {
@@ -120,7 +120,7 @@ describe('BedrockKnowledgeBaseConstruct — defaults match awslabs reference', (
   });
 });
 
-describe('BedrockKnowledgeBaseConstruct — KB ingestion role policy (least-privilege)', () => {
+describe('bedrockKnowledgeBaseConstruct — KB ingestion role policy (least-privilege)', () => {
   it('uses bedrock.amazonaws.com as service principal with SourceAccount + SourceArn conditions', () => {
     synthDev().hasResourceProperties('AWS::IAM::Role', {
       AssumeRolePolicyDocument: {
@@ -213,8 +213,8 @@ describe('BedrockKnowledgeBaseConstruct — KB ingestion role policy (least-priv
   });
 });
 
-describe('BedrockKnowledgeBaseConstruct — stage parameterisation', () => {
-  it('Dev: docs bucket has DESTROY removal policy and S3-managed encryption', () => {
+describe('bedrockKnowledgeBaseConstruct — stage parameterisation', () => {
+  it('dev: docs bucket has DESTROY removal policy and S3-managed encryption', () => {
     const t = synthDev();
     t.hasResource('AWS::S3::Bucket', {
       DeletionPolicy: 'Delete',
@@ -230,7 +230,7 @@ describe('BedrockKnowledgeBaseConstruct — stage parameterisation', () => {
     });
   });
 
-  it('Prod: docs bucket has RETAIN removal policy, KMS encryption, versioning enabled', () => {
+  it('prod: docs bucket has RETAIN removal policy, KMS encryption, versioning enabled', () => {
     const t = synthProd();
     t.hasResource('AWS::S3::Bucket', {
       DeletionPolicy: 'Retain',
@@ -250,22 +250,22 @@ describe('BedrockKnowledgeBaseConstruct — stage parameterisation', () => {
     });
   });
 
-  it('Prod creates a fallback KMS key when none is supplied', () => {
+  it('prod creates a fallback KMS key when none is supplied', () => {
     synthProd().resourceCountIs('AWS::KMS::Key', 1);
   });
 
-  it('Dev does not create a KMS key', () => {
+  it('dev does not create a KMS key', () => {
     synthDev().resourceCountIs('AWS::KMS::Key', 0);
   });
 
-  it('Prod: vector bucket uses aws:kms encryption', () => {
+  it('prod: vector bucket uses aws:kms encryption', () => {
     synthProd().hasResourceProperties('AWS::S3Vectors::VectorBucket', {
       EncryptionConfiguration: Match.objectLike({ SseType: 'aws:kms' }),
     });
   });
 });
 
-describe('BedrockKnowledgeBaseConstruct — CFN outputs (namespaced logical IDs)', () => {
+describe('bedrockKnowledgeBaseConstruct — CFN outputs (namespaced logical IDs)', () => {
   it('emits exactly the four required outputs with TenantSlugAgentSlug-prefixed logical IDs', () => {
     const t = synthDev();
     t.hasOutput('MabBookingKbId', { Export: { Name: 'Dev-mab-booking-KbId' } });
@@ -275,7 +275,7 @@ describe('BedrockKnowledgeBaseConstruct — CFN outputs (namespaced logical IDs)
   });
 });
 
-describe('BedrockKnowledgeBaseConstruct — slug validation', () => {
+describe('bedrockKnowledgeBaseConstruct — slug validation', () => {
   it('rejects slugs that do not match SLUG_REGEX', () => {
     const app = new App();
     const stack = new Stack(app, 'BadSlug', { env: { account: FIXED_ACCOUNT, region: FIXED_REGION } });
@@ -291,7 +291,7 @@ describe('BedrockKnowledgeBaseConstruct — slug validation', () => {
     })).toThrow(/agentSlug/);
   });
 
-  it('SLUG_REGEX accepts the documented grammar', () => {
+  it('sLUG_REGEX accepts the documented grammar', () => {
     expect(SLUG_REGEX.test('mab')).toBe(true);
     expect(SLUG_REGEX.test('mab-booking')).toBe(true);
     expect(SLUG_REGEX.test('a-b-c-d-e-f-g-h')).toBe(true);
@@ -315,7 +315,7 @@ describe('BedrockKnowledgeBaseConstruct — slug validation', () => {
   });
 });
 
-describe('BedrockKnowledgeBaseConstruct — data sources', () => {
+describe('bedrockKnowledgeBaseConstruct — data sources', () => {
   it('replaces the default when dataSourceConfigs is provided (no merge)', () => {
     const app = new App();
     const stack = new Stack(app, 'Replaced', { env: { account: FIXED_ACCOUNT, region: FIXED_REGION } });

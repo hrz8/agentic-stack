@@ -21,8 +21,8 @@ export type AgentDefinition = {
 };
 
 export const AGENTS = {
-  weatherAgent: {
-    agentId: 'weatherAgent',
+  demoWeatherAgent: {
+    agentId: 'demoWeatherAgent',
     label: 'Weather',
     modalHeaderTitle: 'Weather Assistant',
     welcomeMessageText: 'Hi! Ask me anything, or check the weather for any city.',
@@ -32,8 +32,8 @@ export const AGENTS = {
       { title: 'Say hello', message: 'Hi, what can you help me with?' },
     ],
   },
-  mabbookingAgent: {
-    agentId: 'mabbookingAgent',
+  mabBookingAgent: {
+    agentId: 'mabBookingAgent',
     label: 'MAB Booking',
     modalHeaderTitle: 'MAB Booking Assistant',
     welcomeMessageText: 'Hi! I can help you book a Malaysia Airlines flight or check in for an existing booking. What would you like to do?',
@@ -49,7 +49,7 @@ export type AgentId = keyof typeof AGENTS;
 
 export const AGENT_IDS = Object.keys(AGENTS) as AgentId[];
 
-export const DEFAULT_AGENT_ID: AgentId = 'weatherAgent';
+export const DEFAULT_AGENT_ID: AgentId = 'demoWeatherAgent';
 
 export function isAgentId(value: string): value is AgentId {
   return value in AGENTS;

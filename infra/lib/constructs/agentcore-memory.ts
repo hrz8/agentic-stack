@@ -1,8 +1,8 @@
-import type { Stage } from '../config';
+import type * as kms from 'aws-cdk-lib/aws-kms';
+import type { Stage } from '../config.js';
 
 import * as agentcore from '@aws-cdk/aws-bedrock-agentcore-alpha';
 import { CfnOutput, Duration } from 'aws-cdk-lib';
-import * as kms from 'aws-cdk-lib/aws-kms';
 import { Construct } from 'constructs';
 
 export type AgentCoreMemoryProps = {
@@ -36,7 +36,7 @@ export class AgentCoreMemory extends Construct {
       ],
     });
 
-    const exportPrefix = `${stage}-${memoryName}`;
+    const exportPrefix = `${stage}-${memoryName.replace(/_/g, '-')}`;
 
     new CfnOutput(this, 'MemoryId', {
       value: this.memory.memoryId,

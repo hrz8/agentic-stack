@@ -3,8 +3,8 @@ import type { ConvertTemperatureResult, LocationResult, WeatherForecastResult } 
 import { tool } from '@strands-agents/sdk';
 import { z } from 'zod';
 
-import { geocode, getWeatherForecast } from '../domains/weather/service.js';
-import { AppError } from '../shared/errors.js';
+import { geocode, getWeatherForecast } from '../../../domains/demo/weather/service.js';
+import { AppError } from '../../../shared/errors.js';
 
 export const getLocationTool = tool({
   name: 'get_location',

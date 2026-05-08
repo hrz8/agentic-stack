@@ -1,3 +1,8 @@
+/**
+ * Converts a kebab-case string to PascalCase.
+ * @param slug - The kebab-case string to convert.
+ * @returns The converted PascalCase string.
+ */
 export function pascal(slug: string): string {
   return slug
     .split('-')
