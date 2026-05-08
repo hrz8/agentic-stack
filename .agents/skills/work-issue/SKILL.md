@@ -42,6 +42,8 @@ Reread the issue body and comments. List every ambiguity, missing decision, or u
 
 Trivia is forbidden. If the answer doesn't change the implementation, don't ask.
 
+For issues that change behavior, _test scope_ is a legitimate Phase 2 topic — e.g. "should we add unit tests for X, and at what level?". A different answer changes scope (new fixtures, mocking strategy, etc.). Skip if existing coverage obviously suffices, or if the change is doc-only / pure refactor.
+
 Ask **one question at a time**, with a recommended answer attached. Wait for the user's reply before asking the next.
 
 Format:
@@ -86,8 +88,9 @@ If there are discrepancies, run a **focused second interview** in the same one-a
 
 Present a concise implementation plan:
 
-- Files to create / modify (with paths)
+- Files to create / modify (with paths) — include test files if you're adding/updating coverage
 - The approach for each change in 1-2 lines
+- Test strategy in 1 line (which suites will exercise the change, any new tests planned)
 - Any decisions still open
 
 Keep it tight — no essays. The user is approving direction, not reading a design doc.
@@ -96,10 +99,18 @@ Keep it tight — no essays. The user is approving direction, not reading a desi
 
 ## Phase 6: Implement
 
-Write the code. Follow project conventions — invoke any project-level skills (e.g. `<repo>-dev`, framework skills) where they fit. After all changes:
+Write the code, following project conventions and any relevant project-level skills (e.g. `<repo>-dev`, framework skills).
 
-1. Run the project's lint / typecheck / test commands (check `AGENTS.md`, `CLAUDE.md`, or `package.json` scripts)
-2. If a check fails and you can't fix it, stop and report — don't bypass with `--no-verify`
+If the plan includes new or updated tests, write them alongside the change so the new behavior is actually exercised. Confirm at least one assertion fails without the production change (sanity-check that the test isn't a no-op).
+
+Then run the **test ladder** — this is the same ladder that runs again after every Phase 7 feedback fix and gates Phase 8.
+
+1. **Affected first** — run targeted unit tests covering the files you touched. Fast feedback while context is fresh; surfaces obvious breakage before you waste time on the full suite.
+2. **Full project checks** — run lint / typecheck / test per `AGENTS.md`, `CLAUDE.md`, or `package.json`. Run the commands for every tier whose code you changed (a multi-tier repo may have different commands per tier — e.g. `npm run lint` only on some, `npm run typecheck` only on others, `npm test` everywhere).
+
+**Tests are a hard gate.** If anything fails, fix the root cause. Never bypass with `--no-verify`, never `.skip` / `xit` / comment out a failing test, never loosen assertions to make red go green. If a failure looks pre-existing or unrelated, stop and report it to the user rather than shipping around it.
+
+The latest run must be green at the end of Phase 6.
 
 ## Phase 7: Review — CHECKPOINT 4
 
@@ -107,11 +118,25 @@ Present a summary of all changes:
 
 - Files modified / created
 - 1-line description per change
+- **Test results** — which suites ran (affected + full), all green
 - Any deviation from the approved plan, with reason
 
-**STOP. Let the user review the diff before committing.** Fix and re-present if issues come back.
+**STOP. Let the user review the diff before committing.**
+
+If feedback comes back: fix the code, then **re-run the Phase 6 test ladder** (affected → full) before re-presenting. A change that hasn't been re-tested isn't ready for re-review — silent regressions love feedback loops.
 
 ## Phase 8: Commit
+
+**Preconditions:**
+
+1. The most recent run of the Phase 6 test ladder is green and reflects the code being committed. If anything has changed since (Phase 7 fixes, last-minute tweaks), re-run the ladder before the commit. Don't commit on a stale green.
+2. **GPG passphrase is cached** if signing is enabled. Check with `git config --get commit.gpgsign` (also worth checking `--global` and any active `user.signingkey`). If signing is on, the first commit will hang or fail waiting for a TTY passphrase prompt that you can't satisfy from inside the agent. Ask the user to prime `gpg-agent` from their own terminal before you commit, e.g.:
+
+   ```
+   !echo "test" | gpg --clearsign > /dev/null
+   ```
+
+   The leading `!` runs the command in their session so the passphrase prompt is interactive. After that the cached passphrase covers your commits for the agent's TTL window. If signing isn't configured, skip this step.
 
 Conventional commit, with the issue number as the scope:
 
@@ -164,6 +189,22 @@ Closes #<number>
 
 Use `Closes #<number>` so the issue auto-closes on merge. If the work only partially addresses the issue, use `Refs #<number>` instead and say so.
 
+### Tracking comment (always)
+
+After the PR is opened, **always post a tracking comment on the issue** with the PR link. If the implementation diverged from what the issue originally asked for — scope reduced or added, approach swapped during Phase 4 reconcile, decisions changed during Phase 7 feedback — append a short "Deviations" section so anyone reading only the issue can spot the surprises without diffing the PR.
+
+```bash
+gh issue comment <number> --body "$(cat <<'EOF'
+PR: <pr-url>
+
+Deviations from the original issue:
+- <one bullet per change vs. the issue text — what changed and why>
+EOF
+)"
+```
+
+Drop the "Deviations" section when the PR matches the issue as written — keep just the PR link. The comment itself is non-negotiable; the deviation bullets are the part that's conditional.
+
 ## Phase 10: Done
 
 Return to the user:
@@ -180,3 +221,5 @@ Return to the user:
 - Phase 2 asks only questions whose answers change the implementation — cap at 5
 - Phase 3 reads only files implied by the Phase 2 answers
 - If you find yourself running broad searches "to understand the codebase", you've drifted out of the workflow — return to the resolved understanding bullets and ask whether the next read is actually needed
+- The test ladder is the gate at the end of Phase 6, after every Phase 7 fix, and as a precondition to Phase 8. Affected suites first, then the full project checks. Green or stop — never bypass
+- If `commit.gpgsign` is on, prime `gpg-agent` from the user's terminal before committing — otherwise the commit will hang on a passphrase prompt the agent can't answer
