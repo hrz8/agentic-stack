@@ -14,14 +14,14 @@ export default antfu(
       commaDangle: 'always-multiline',
     },
     rules: {
-      'style/brace-style': ['error', '1tbs', { allowSingleLine: true }],
       'curly': ['error', 'all'],
-      'antfu/if-newline': 'off',
       'no-new': 'off',
-      'node/prefer-global/process': 'off',
-      '@typescript-eslint/consistent-type-definitions': 'off',
       'no-console': ['error', { allow: ['info', 'warn', 'error'] }],
       'semi': ['error', 'always'],
+      '@typescript-eslint/consistent-type-definitions': 'off',
+      'antfu/if-newline': 'off',
+      'node/prefer-global/process': 'off',
+      'style/brace-style': ['error', '1tbs', { allowSingleLine: true }],
     },
     ignores: [
       '**/*.md',

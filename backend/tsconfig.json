@@ -2,15 +2,18 @@
   "compilerOptions": {
     // Target and Module
     "target": "ES2022",
-    "lib": ["ES2022"],
+    "lib": [
+      "ES2022"
+    ],
     "rootDir": ".",
     "module": "NodeNext",
     "moduleResolution": "NodeNext",
-
     // Module Resolution
     "resolveJsonModule": true,
     // Node.js specific
-    "types": ["node"],
+    "types": [
+      "node"
+    ],
     "allowImportingTsExtensions": false,
     "allowJs": false,
     // Type Checking
@@ -21,12 +24,10 @@
     "noImplicitAny": true,
     "noImplicitReturns": true,
     "noUncheckedIndexedAccess": true,
-
     // Emit — tsc is used only for type-checking; esbuild owns code emission
     // (see scripts `build` and `build:lambda`).
     "noEmit": true,
     "declaration": false,
-
     // Output
     "outDir": "./dist",
     "removeComments": true,
@@ -35,7 +36,6 @@
     "esModuleInterop": true,
     "forceConsistentCasingInFileNames": true,
     "isolatedModules": true,
-
     // Advanced
     "skipLibCheck": true
   },

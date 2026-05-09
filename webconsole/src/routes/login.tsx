@@ -1,0 +1,116 @@
+import { createFileRoute, useRouter } from '@tanstack/react-router';
+import { createServerFn } from '@tanstack/react-start';
+import { useState } from 'react';
+import { z } from 'zod';
+
+import { Button } from '#/components/ui/button';
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from '#/components/ui/card';
+import { Input } from '#/components/ui/input';
+import { Label } from '#/components/ui/label';
+
+const loginInput = z.object({
+  email: z.string().email(),
+  password: z.string().min(1),
+});
+
+type LoginResult =
+  | { ok: true; email: string }
+  | { ok: false; error: string };
+
+const submitLogin = createServerFn({ method: 'POST' })
+  .inputValidator((raw: unknown) => loginInput.parse(raw))
+  .handler(async ({ data }): Promise<LoginResult> => {
+    if (data.password.length < 4) {
+      return { ok: false, error: 'Invalid credentials' };
+    }
+    return { ok: true, email: data.email };
+  });
+
+export const Route = createFileRoute('/login')({
+  component: LoginPage,
+});
+
+function LoginPage() {
+  const router = useRouter();
+  const [result, setResult] = useState<LoginResult | null>(null);
+  const [pending, setPending] = useState(false);
+
+  async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const formData = new FormData(event.currentTarget);
+    setPending(true);
+    try {
+      const res = await submitLogin({
+        data: {
+          email: String(formData.get('email') ?? ''),
+          password: String(formData.get('password') ?? ''),
+        },
+      });
+      setResult(res);
+      if (res.ok) {
+        router.invalidate();
+      }
+    } finally {
+      setPending(false);
+    }
+  }
+
+  return (
+    <div className="mx-auto max-w-sm">
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-2xl">Login</CardTitle>
+          <CardDescription>Sign in to the TWAI Webconsole.</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <form onSubmit={onSubmit} className="flex flex-col gap-4">
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="login-email">Email</Label>
+              <Input
+                id="login-email"
+                name="email"
+                type="email"
+                required
+                autoComplete="email"
+              />
+            </div>
+
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="login-password">Password</Label>
+              <Input
+                id="login-password"
+                name="password"
+                type="password"
+                required
+                autoComplete="current-password"
+              />
+            </div>
+
+            <Button type="submit" size="lg" disabled={pending}>
+              {pending ? 'Signing in…' : 'Sign in'}
+            </Button>
+
+            {result && (
+              <p
+                role="status"
+                className={
+                  result.ok
+                    ? 'rounded-md bg-emerald-50 px-3 py-2 text-sm text-emerald-700'
+                    : 'rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive'
+                }
+              >
+                {result.ok ? `Signed in as ${result.email}` : result.error}
+              </p>
+            )}
+          </form>
+        </CardContent>
+      </Card>
+    </div>
+  );
+}

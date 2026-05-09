@@ -1,6 +1,6 @@
 import { useCallback, useState } from 'react';
 
-import { AGENTS, AGENT_IDS, type AgentId } from '../lib/agents';
+import { AGENT_IDS, type AgentId,AGENTS } from '../lib/agents';
 
 type ThreadDebugBarProps = {
   threadId: string;

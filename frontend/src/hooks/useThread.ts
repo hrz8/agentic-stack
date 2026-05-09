@@ -1,6 +1,6 @@
 import { useCallback, useMemo, useState } from 'react';
 
-import { AGENTS, DEFAULT_AGENT_ID, isAgentId, type AgentId } from '../lib/agents';
+import { type AgentId,AGENTS, DEFAULT_AGENT_ID, isAgentId } from '../lib/agents';
 import { createThreadStore, type ThreadStoreConfig } from '../lib/thread-store';
 
 export function useThread(config?: ThreadStoreConfig) {
