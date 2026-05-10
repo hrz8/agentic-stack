@@ -1,4 +1,3 @@
-/// <reference types="vite/client" />
 import {
   createRootRoute,
   HeadContent,
@@ -20,7 +19,12 @@ export const Route = createRootRoute({
       { name: 'viewport', content: 'width=device-width, initial-scale=1' },
       { title: 'TWAI Webconsole' },
     ],
-    links: [{ rel: 'stylesheet', href: appCss }],
+    links: [
+      { rel: 'stylesheet', href: appCss },
+      { rel: 'icon', type: 'image/png', sizes: '32x32', href: '/favicon-32x32.png' },
+      { rel: 'apple-touch-icon', sizes: '180x180', href: '/favicon-180x180.png' },
+      { rel: 'icon', type: 'image/png', sizes: '192x192', href: '/favicon-192x192.png' },
+    ],
   }),
   component: RootComponent,
   notFoundComponent: NotFoundComponent,

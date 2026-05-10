@@ -21,9 +21,6 @@ export type ChatFunctionProps = {
   additionalAllowedOrigins?: string[];
 };
 
-// 'demo' + 'weather' -> 'DEMO_WEATHER'. Used as the env var prefix the backend
-// reads (`DEMO_WEATHER_AGENT_ARN`); the backend builds the SigV4 endpoint from
-// the ARN at runtime, so no AGENT_URL env is wired here.
 function envPrefix(tenantSlug: string, agentSlug: string): string {
   return `${tenantSlug}_${agentSlug}`.toUpperCase().replace(/[^A-Z0-9_]/g, '_');
 }

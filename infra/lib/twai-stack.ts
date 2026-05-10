@@ -12,6 +12,9 @@ import { ChatFunction } from './constructs/chat-function.js';
 import { CognitoAuth } from './constructs/cognito.js';
 import { FrontendDistribution } from './constructs/frontend-distribution.js';
 import { ThreadTable } from './constructs/thread-table.js';
+import { WebconsoleDistribution } from './constructs/webconsole-distribution.js';
+import { WebconsoleFunction } from './constructs/webconsole-function.js';
+import { WebconsoleTables } from './constructs/webconsole-tables.js';
 
 const STACK_NAME = 'TwaiStack';
 
@@ -63,6 +66,21 @@ export class TwaiStack extends Stack {
       threadTable,
       enableFunctionUrl: stage === Stages.Dev,
       additionalAllowedOrigins: frontend ? [frontend.url] : [],
+    });
+
+    // Webconsole — frontend application for managing agents, KBs, memories, etc.
+    // The Function URL is locked to AUTH_TYPE: AWS_IAM and reachable only
+    // through CloudFront's OAC. WebconsoleDistribution internally provisions
+    // the Lambda@Edge function that adds x-amz-content-sha256 to viewer
+    // requests so SigV4 verification succeeds for browser POSTs.
+    const webconsoleTables = new WebconsoleTables(this, 'WebconsoleTables', { stage });
+    const webconsoleFn = new WebconsoleFunction(this, 'WebconsoleFunction', {
+      stage,
+      tables: webconsoleTables,
+    });
+    new WebconsoleDistribution(this, 'WebconsoleDistribution', {
+      stage,
+      functionUrl: webconsoleFn.functionUrl,
     });
   }
 }

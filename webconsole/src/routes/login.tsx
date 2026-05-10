@@ -3,6 +3,7 @@ import { createServerFn } from '@tanstack/react-start';
 import { useState } from 'react';
 import { z } from 'zod';
 
+import { Logo } from '#/components/Logo';
 import { Button } from '#/components/ui/button';
 import {
   Card,
@@ -63,6 +64,9 @@ function LoginPage() {
 
   return (
     <div className="mx-auto max-w-sm">
+      <div className="mb-6 flex justify-center">
+        <Logo imgClassName="h-7" className="px-4 py-2" />
+      </div>
       <Card>
         <CardHeader>
           <CardTitle className="text-2xl">Login</CardTitle>

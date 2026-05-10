@@ -11,14 +11,9 @@ export default defineConfig(({ mode }) => ({
     tanstackStart(),
     nitro({
       preset: mode === 'lambda' ? 'aws-lambda' : 'node-server',
+      serveStatic: true,
     }),
     viteReact(),
     tailwindcss(),
   ],
-  // TODO: Remove this once we have implementing
-  server: {
-    watch: {
-      ignored: ['**/count.txt'],
-    },
-  },
 }));

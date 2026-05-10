@@ -1,5 +1,6 @@
 import { Link } from '@tanstack/react-router';
 
+import { Logo } from '#/components/Logo';
 import { Button } from '#/components/ui/button';
 
 const navItems = [
@@ -14,8 +15,8 @@ export function Navbar() {
   return (
     <header className="border-b border-border bg-card">
       <nav className="mx-auto flex max-w-5xl items-center justify-between px-6 py-3">
-        <Link to="/" className="text-lg font-semibold text-foreground">
-          TWAI Webconsole
+        <Link to="/" className="flex items-center" aria-label="TWAI Webconsole">
+          <Logo />
         </Link>
         <ul className="flex items-center gap-1">
           {navItems.map((item) => (
