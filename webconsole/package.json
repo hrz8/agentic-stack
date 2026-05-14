@@ -17,6 +17,7 @@
     "@aws-sdk/client-dynamodb": "^3.1041.0",
     "@aws-sdk/lib-dynamodb": "^3.1041.0",
     "@fontsource-variable/geist": "^5.2.8",
+    "@inlang/paraglide-js": "^2.18.0",
     "@tailwindcss/typography": "^0.5.19",
     "@tailwindcss/vite": "^4.2.4",
     "@tanstack/react-router": "^1.169.1",

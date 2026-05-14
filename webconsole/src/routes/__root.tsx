@@ -1,5 +1,5 @@
 import {
-  createRootRoute,
+  createRootRouteWithContext,
   HeadContent,
   Link,
   Outlet,
@@ -8,16 +8,24 @@ import {
 import type { ReactNode } from 'react';
 
 import { Button } from '#/components/ui/button';
+import { directionFor, type Locale } from '#/i18n/locale';
+import { m } from '#/paraglide/messages.js';
+import { getLocale } from '#/paraglide/runtime.js';
 
 import { Navbar } from '../components/Navbar';
 import appCss from '../styles/app.css?url';
 
-export const Route = createRootRoute({
+interface RootContext {
+  locale: Locale;
+}
+
+export const Route = createRootRouteWithContext<RootContext>()({
+  beforeLoad: () => ({ locale: getLocale() as Locale }),
   head: () => ({
     meta: [
       { charSet: 'utf-8' },
       { name: 'viewport', content: 'width=device-width, initial-scale=1' },
-      { title: 'TWAI Webconsole' },
+      { title: m.app_brand() },
     ],
     links: [
       { rel: 'stylesheet', href: appCss },
@@ -44,23 +52,26 @@ function RootComponent() {
 function NotFoundComponent() {
   return (
     <section className="flex flex-col items-center py-16 text-center">
-      <p className="text-sm font-medium text-muted-foreground">404</p>
+      <p className="text-sm font-medium text-muted-foreground">
+        {m.not_found_code()}
+      </p>
       <h1 className="mt-2 text-3xl font-semibold text-foreground">
-        Page not found
+        {m.not_found_title()}
       </h1>
       <p className="mt-3 text-muted-foreground">
-        The page you are looking for does not exist or has been moved.
+        {m.not_found_description()}
       </p>
       <Button asChild size="lg" className="mt-6">
-        <Link to="/">Back to index</Link>
+        <Link to="/">{m.not_found_back_to_index()}</Link>
       </Button>
     </section>
   );
 }
 
 function RootDocument({ children }: Readonly<{ children: ReactNode }>) {
+  const { locale } = Route.useRouteContext();
   return (
-    <html lang="en">
+    <html lang={locale} dir={directionFor(locale)}>
       <head>
         <HeadContent />
       </head>

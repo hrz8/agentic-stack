@@ -17,6 +17,8 @@
     },
     /* Bundler mode */
     "moduleResolution": "bundler",
+    "allowJs": true,
+    "noEmit": true,
     /* Linting */
     "skipLibCheck": true,
     "strictNullChecks": true

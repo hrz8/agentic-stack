@@ -8,20 +8,18 @@ import {
   CardHeader,
   CardTitle,
 } from '#/components/ui/card';
+import { m } from '#/paraglide/messages.js';
 
 export function HomePage() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="text-2xl">Welcome to TWAI Webconsole</CardTitle>
-        <CardDescription>
-          This is the home page. Use the navigation above to explore the
-          webconsole, or jump straight into the SSR demo.
-        </CardDescription>
+        <CardTitle className="text-2xl">{m.home_welcome_title()}</CardTitle>
+        <CardDescription>{m.home_welcome_description()}</CardDescription>
       </CardHeader>
       <CardContent>
         <Button asChild size="lg">
-          <Link to="/playground">Try the SSR playground</Link>
+          <Link to="/playground">{m.home_cta_playground()}</Link>
         </Button>
       </CardContent>
     </Card>

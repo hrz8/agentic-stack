@@ -1,3 +1,4 @@
+import { paraglideVitePlugin } from '@inlang/paraglide-js';
 import tailwindcss from '@tailwindcss/vite';
 import { tanstackStart } from '@tanstack/react-start/plugin/vite';
 import viteReact from '@vitejs/plugin-react';
@@ -8,6 +9,13 @@ import viteTsConfigPaths from 'vite-tsconfig-paths';
 export default defineConfig(({ mode }) => ({
   plugins: [
     viteTsConfigPaths({ projects: ['./tsconfig.json'] }),
+    paraglideVitePlugin({
+      project: './project.inlang',
+      outdir: './src/paraglide',
+      outputStructure: 'message-modules',
+      strategy: ['cookie', 'preferredLanguage', 'baseLocale'],
+      cookieName: 'webconsole_locale',
+    }),
     tanstackStart(),
     nitro({
       preset: mode === 'lambda' ? 'aws-lambda' : 'node-server',

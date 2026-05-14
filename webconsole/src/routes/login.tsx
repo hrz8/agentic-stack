@@ -14,6 +14,9 @@ import {
 } from '#/components/ui/card';
 import { Input } from '#/components/ui/input';
 import { Label } from '#/components/ui/label';
+import { ERROR_CODES, type ErrorCode } from '#/i18n/error-codes';
+import { translateError } from '#/i18n/errors';
+import { m } from '#/paraglide/messages.js';
 
 const loginInput = z.object({
   email: z.string().email(),
@@ -22,13 +25,13 @@ const loginInput = z.object({
 
 type LoginResult =
   | { ok: true; email: string }
-  | { ok: false; error: string };
+  | { ok: false; code: ErrorCode };
 
 const submitLogin = createServerFn({ method: 'POST' })
   .inputValidator((raw: unknown) => loginInput.parse(raw))
   .handler(async ({ data }): Promise<LoginResult> => {
     if (data.password.length < 4) {
-      return { ok: false, error: 'Invalid credentials' };
+      return { ok: false, code: ERROR_CODES.loginInvalidCredentials };
     }
     return { ok: true, email: data.email };
   });
@@ -69,13 +72,13 @@ function LoginPage() {
       </div>
       <Card>
         <CardHeader>
-          <CardTitle className="text-2xl">Login</CardTitle>
-          <CardDescription>Sign in to the TWAI Webconsole.</CardDescription>
+          <CardTitle className="text-2xl">{m.login_title()}</CardTitle>
+          <CardDescription>{m.login_description()}</CardDescription>
         </CardHeader>
         <CardContent>
           <form onSubmit={onSubmit} className="flex flex-col gap-4">
             <div className="flex flex-col gap-1.5">
-              <Label htmlFor="login-email">Email</Label>
+              <Label htmlFor="login-email">{m.login_email_label()}</Label>
               <Input
                 id="login-email"
                 name="email"
@@ -86,7 +89,7 @@ function LoginPage() {
             </div>
 
             <div className="flex flex-col gap-1.5">
-              <Label htmlFor="login-password">Password</Label>
+              <Label htmlFor="login-password">{m.login_password_label()}</Label>
               <Input
                 id="login-password"
                 name="password"
@@ -97,7 +100,7 @@ function LoginPage() {
             </div>
 
             <Button type="submit" size="lg" disabled={pending}>
-              {pending ? 'Signing in…' : 'Sign in'}
+              {pending ? m.login_submit_pending() : m.login_submit()}
             </Button>
 
             {result && (
@@ -109,7 +112,9 @@ function LoginPage() {
                     : 'rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive'
                 }
               >
-                {result.ok ? `Signed in as ${result.email}` : result.error}
+                {result.ok
+                  ? m.login_success({ email: result.email })
+                  : translateError(result.code)}
               </p>
             )}
           </form>

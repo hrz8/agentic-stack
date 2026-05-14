@@ -1,5 +1,6 @@
-import { createFileRoute, useRouter } from '@tanstack/react-router';
+import { createFileRoute } from '@tanstack/react-router';
 import { createServerFn } from '@tanstack/react-start';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { z } from 'zod';
 
 import { Button } from '#/components/ui/button';
@@ -15,6 +16,7 @@ import { PublicError } from '#/server/errors';
 import { safe } from '#/server/safe-handler';
 
 const COUNTER_ID = 'demo';
+const FLUSH_DELAY_MS = 400;
 
 const getCount = createServerFn({ method: 'GET' }).handler(
   safe('playground.getCount', async () => {
@@ -40,11 +42,59 @@ export const Route = createFileRoute('/playground')({
 });
 
 function PlaygroundPage() {
-  const router = useRouter();
-  const count = Route.useLoaderData();
+  const initial = Route.useLoaderData();
+  // displayed = what the user sees; updates instantly on click.
+  const [displayed, setDisplayed] = useState(initial);
+  // displayedRef mirrors displayed for synchronous reads inside flush().
+  const displayedRef = useRef(initial);
+  // serverRef = last authoritative value confirmed by the server.
+  const serverRef = useRef(initial);
+  // inFlight prevents overlapping requests so responses can't arrive out of order.
+  const inFlight = useRef(false);
+  const flushTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [syncing, setSyncing] = useState(false);
+
+  const flush = useCallback(async () => {
+    flushTimer.current = null;
+    if (inFlight.current) {return;}
+    const delta = displayedRef.current - serverRef.current;
+    if (delta === 0) {return;}
+    inFlight.current = true;
+    setSyncing(true);
+    try {
+      const next = await updateCount({ data: { delta } });
+      serverRef.current = next;
+      // If the user clicked during the in-flight window, displayedRef has
+      // advanced beyond `next`; schedule another flush to converge.
+      if (displayedRef.current !== next) {
+        scheduleFlush();
+      }
+    } catch (err) {
+      // Roll back the delta we tried to send. Any clicks made *during* the
+      // flight stay intact — they will be sent on the next flush.
+      displayedRef.current -= delta;
+      setDisplayed(displayedRef.current);
+      console.error('Counter sync failed', err);
+    } finally {
+      inFlight.current = false;
+      setSyncing(displayedRef.current !== serverRef.current);
+    }
+  }, []);
+
+  const scheduleFlush = useCallback(() => {
+    if (flushTimer.current) {clearTimeout(flushTimer.current);}
+    flushTimer.current = setTimeout(flush, FLUSH_DELAY_MS);
+  }, [flush]);
+
+  useEffect(() => () => {
+    if (flushTimer.current) {clearTimeout(flushTimer.current);}
+  }, []);
 
   function bump(delta: number) {
-    updateCount({ data: { delta } }).then(() => router.invalidate());
+    displayedRef.current += delta;
+    setDisplayed(displayedRef.current);
+    setSyncing(true);
+    scheduleFlush();
   }
 
   return (
@@ -57,7 +107,8 @@ function PlaygroundPage() {
             (<code className="rounded bg-muted px-1 py-0.5 text-xs">
               twai-{'<stage>'}-webconsole-demo
             </code>, id <code className="rounded bg-muted px-1 py-0.5 text-xs">demo</code>).
-            View source of this page to confirm the value is in the initial HTML.
+            Clicks update the UI instantly and batch to the server after{' '}
+            {FLUSH_DELAY_MS}ms of idle.
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -66,11 +117,19 @@ function PlaygroundPage() {
               -1
             </Button>
             <span className="min-w-[3ch] text-center text-3xl font-semibold tabular-nums">
-              {count}
+              {displayed}
             </span>
             <Button size="lg" onClick={() => bump(1)}>
               +1
             </Button>
+            <span
+              aria-live="polite"
+              className={`text-xs text-muted-foreground transition-opacity ${
+                syncing ? 'opacity-100' : 'opacity-0'
+              }`}
+            >
+              syncing…
+            </span>
           </div>
         </CardContent>
       </Card>

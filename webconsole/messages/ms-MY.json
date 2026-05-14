@@ -1,0 +1,33 @@
+{
+  "$schema": "https://inlang.com/schema/inlang-message-format",
+
+  "app_brand": "TWAI Webconsole",
+
+  "nav_index": "Indeks",
+  "nav_home": "Laman Utama",
+  "nav_playground": "Playground",
+  "nav_about_us": "Tentang Kami",
+  "nav_login": "Log Masuk",
+
+  "not_found_code": "404",
+  "not_found_title": "Halaman tidak dijumpai",
+  "not_found_description": "Halaman yang anda cari tidak wujud atau telah dipindahkan.",
+  "not_found_back_to_index": "Kembali ke laman utama",
+
+  "home_welcome_title": "Selamat datang ke TWAI Webconsole",
+  "home_welcome_description": "Ini adalah laman utama. Gunakan navigasi di atas untuk meneroka webconsole, atau terus ke demo SSR.",
+  "home_cta_playground": "Cuba playground SSR",
+
+  "about_us_title": "Tentang Kami",
+  "about_us_description": "TWAI Webconsole ialah antara muka pengurusan untuk aplikasi AI.",
+  "about_us_stack_note": "Dibina dengan TanStack Start, React 19, Tailwind CSS, dan shadcn/ui.",
+
+  "login_title": "Log Masuk",
+  "login_description": "Log masuk ke TWAI Webconsole.",
+  "login_email_label": "E-mel",
+  "login_password_label": "Kata laluan",
+  "login_submit": "Log Masuk",
+  "login_submit_pending": "Sedang log masuk…",
+  "login_success": "Log masuk sebagai {email}",
+  "login_error_invalid_credentials": "Kelayakan tidak sah"
+}

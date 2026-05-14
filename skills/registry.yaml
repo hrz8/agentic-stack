@@ -30,3 +30,8 @@ skills:
     repo: "anthropics/skills"
     path: "skills/skill-creator"
     branch: "main"
+  - scope: "vercel"
+    name: "react-best-practices"
+    repo: "vercel-labs/agent-skills"
+    path: "skills/react-best-practices"
+    branch: "main"
