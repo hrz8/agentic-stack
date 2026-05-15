@@ -1,6 +1,6 @@
 import type { Stage } from '../config.js';
 import type { TenantConfig } from '../types/tenant.js';
-import type { CognitoAuth } from './cognito.js';
+import type { ChatUserPool } from './chat-user-pool.js';
 import type { ThreadTable } from './thread-table.js';
 
 import { CfnOutput, Duration, Fn, Stack } from 'aws-cdk-lib';
@@ -15,7 +15,7 @@ const LWA_LAYER_VERSION = 27;
 export type ChatFunctionProps = {
   stage: Stage;
   tenants: TenantConfig[];
-  cognitoAuth: CognitoAuth;
+  cognitoAuth: ChatUserPool;
   threadTable: ThreadTable;
   enableFunctionUrl?: boolean;
   additionalAllowedOrigins?: string[];

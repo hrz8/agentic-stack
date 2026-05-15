@@ -1,0 +1,1787 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`webconsoleFunction — synthesised template > matches the locked snapshot (Dev, with pool) 1`] = `
+{
+  "Outputs": {
+    "FnFunctionArnA5EE74AD": {
+      "Export": {
+        "Name": "Dev-WebconsoleFunctionArn",
+      },
+      "Value": {
+        "Fn::GetAtt": [
+          "FnFunction06372625",
+          "Arn",
+        ],
+      },
+    },
+    "FnFunctionName71AC0B48": {
+      "Export": {
+        "Name": "Dev-WebconsoleFunctionName",
+      },
+      "Value": {
+        "Ref": "FnFunction06372625",
+      },
+    },
+    "FnFunctionUrl11197881": {
+      "Description": "Internal origin URL for CloudFront. Direct access returns 403.",
+      "Export": {
+        "Name": "Dev-WebconsoleFunctionUrl",
+      },
+      "Value": {
+        "Fn::GetAtt": [
+          "FnFunctionFunctionUrlE5E6AFD7",
+          "FunctionUrl",
+        ],
+      },
+    },
+    "PoolUserPoolArn2CB1A5DA": {
+      "Export": {
+        "Name": "Dev-WebconsoleUserPoolArn",
+      },
+      "Value": {
+        "Fn::GetAtt": [
+          "PoolUserPool04A1AA15",
+          "Arn",
+        ],
+      },
+    },
+    "PoolUserPoolClientIdA9C253E9": {
+      "Export": {
+        "Name": "Dev-WebconsoleUserPoolClientId",
+      },
+      "Value": {
+        "Ref": "PoolUserPoolAppClient737A82A7",
+      },
+    },
+    "PoolUserPoolDomain07A1F5DE": {
+      "Export": {
+        "Name": "Dev-WebconsoleUserPoolDomain",
+      },
+      "Value": {
+        "Ref": "PoolUserPoolDomain99B4C074",
+      },
+    },
+    "PoolUserPoolId3A10186F": {
+      "Export": {
+        "Name": "Dev-WebconsoleUserPoolId",
+      },
+      "Value": {
+        "Ref": "PoolUserPool04A1AA15",
+      },
+    },
+    "TablesAgentsTableName7F4C0219": {
+      "Export": {
+        "Name": "Dev-WebconsoleAgentsTableName",
+      },
+      "Value": {
+        "Ref": "TablesAgentsTableCDC9F8B4",
+      },
+    },
+    "TablesDemoTableName7EF6BA20": {
+      "Export": {
+        "Name": "Dev-WebconsoleDemoTableName",
+      },
+      "Value": {
+        "Ref": "TablesDemoTableBC9EA358",
+      },
+    },
+    "TablesTenantsTableNameF30E7B63": {
+      "Export": {
+        "Name": "Dev-WebconsoleTenantsTableName",
+      },
+      "Value": {
+        "Ref": "TablesTenantsTableA968EFE8",
+      },
+    },
+    "TablesUserIdentitiesTableName208829CE": {
+      "Export": {
+        "Name": "Dev-WebconsoleUserIdentitiesTableName",
+      },
+      "Value": {
+        "Ref": "TablesUserIdentitiesTableB8A32A70",
+      },
+    },
+    "TablesUsersTableName993FE3CA": {
+      "Export": {
+        "Name": "Dev-WebconsoleUsersTableName",
+      },
+      "Value": {
+        "Ref": "TablesUsersTable160FE13D",
+      },
+    },
+  },
+  "Parameters": {
+    "BootstrapVersion": {
+      "Default": "/cdk-bootstrap/hnb659fds/version",
+      "Description": "Version of the CDK Bootstrap resources in this environment, automatically retrieved from SSM Parameter Store. [cdk:skip]",
+      "Type": "AWS::SSM::Parameter::Value<String>",
+    },
+  },
+  "Resources": {
+    "FnFunction06372625": {
+      "DependsOn": [
+        "FnFunctionServiceRoleDefaultPolicyA68A4A84",
+        "FnFunctionServiceRoleB6EAE713",
+      ],
+      "Properties": {
+        "Architectures": [
+          "arm64",
+        ],
+        "Code": {
+          "S3Bucket": "cdk-hnb659fds-assets-000000000000-us-east-1",
+          "S3Key": "c37b866de3a8859eae14d45273030064b8f17dc69d239f414205d36659c084c2.zip",
+        },
+        "Environment": {
+          "Variables": {
+            "AUTH_PROVIDER": "cognito",
+            "COGNITO_CALLBACK_URL": "https://ops.example.com/auth/callback",
+            "COGNITO_LOGOUT_URL": "https://ops.example.com/",
+            "COGNITO_USER_POOL_CLIENT_ID": {
+              "Ref": "PoolUserPoolAppClient737A82A7",
+            },
+            "COGNITO_USER_POOL_DOMAIN": {
+              "Ref": "PoolUserPoolDomain99B4C074",
+            },
+            "COGNITO_USER_POOL_ID": {
+              "Ref": "PoolUserPool04A1AA15",
+            },
+            "DB_DIALECT": "dynamodb",
+            "DYNAMODB_AGENTS_TABLE": {
+              "Ref": "TablesAgentsTableCDC9F8B4",
+            },
+            "DYNAMODB_DEMO_TABLE": {
+              "Ref": "TablesDemoTableBC9EA358",
+            },
+            "DYNAMODB_TENANTS_TABLE": {
+              "Ref": "TablesTenantsTableA968EFE8",
+            },
+            "DYNAMODB_USERS_TABLE": {
+              "Ref": "TablesUsersTable160FE13D",
+            },
+            "DYNAMODB_USER_IDENTITIES_TABLE": {
+              "Ref": "TablesUserIdentitiesTableB8A32A70",
+            },
+            "NODE_ENV": "production",
+            "NODE_OPTIONS": "--enable-source-maps",
+          },
+        },
+        "FunctionName": "twai-webconsole-dev",
+        "Handler": "server/index.handler",
+        "MemorySize": 1024,
+        "Role": {
+          "Fn::GetAtt": [
+            "FnFunctionServiceRoleB6EAE713",
+            "Arn",
+          ],
+        },
+        "Runtime": "nodejs24.x",
+        "Timeout": 30,
+      },
+      "Type": "AWS::Lambda::Function",
+    },
+    "FnFunctionFunctionUrlE5E6AFD7": {
+      "Properties": {
+        "AuthType": "AWS_IAM",
+        "InvokeMode": "BUFFERED",
+        "TargetFunctionArn": {
+          "Fn::GetAtt": [
+            "FnFunction06372625",
+            "Arn",
+          ],
+        },
+      },
+      "Type": "AWS::Lambda::Url",
+    },
+    "FnFunctionServiceRoleB6EAE713": {
+      "Properties": {
+        "AssumeRolePolicyDocument": {
+          "Statement": [
+            {
+              "Action": "sts:AssumeRole",
+              "Effect": "Allow",
+              "Principal": {
+                "Service": "lambda.amazonaws.com",
+              },
+            },
+          ],
+          "Version": "2012-10-17",
+        },
+        "ManagedPolicyArns": [
+          {
+            "Fn::Join": [
+              "",
+              [
+                "arn:",
+                {
+                  "Ref": "AWS::Partition",
+                },
+                ":iam::aws:policy/service-role/AWSLambdaBasicExecutionRole",
+              ],
+            ],
+          },
+        ],
+      },
+      "Type": "AWS::IAM::Role",
+    },
+    "FnFunctionServiceRoleDefaultPolicyA68A4A84": {
+      "Properties": {
+        "PolicyDocument": {
+          "Statement": [
+            {
+              "Action": [
+                "dynamodb:BatchGetItem",
+                "dynamodb:Query",
+                "dynamodb:GetItem",
+                "dynamodb:Scan",
+                "dynamodb:ConditionCheckItem",
+                "dynamodb:BatchWriteItem",
+                "dynamodb:PutItem",
+                "dynamodb:UpdateItem",
+                "dynamodb:DeleteItem",
+                "dynamodb:DescribeTable",
+              ],
+              "Effect": "Allow",
+              "Resource": [
+                {
+                  "Fn::GetAtt": [
+                    "TablesDemoTableBC9EA358",
+                    "Arn",
+                  ],
+                },
+              ],
+            },
+            {
+              "Action": [
+                "dynamodb:GetRecords",
+                "dynamodb:GetShardIterator",
+              ],
+              "Effect": "Allow",
+              "Resource": [
+                {
+                  "Fn::GetAtt": [
+                    "TablesDemoTableBC9EA358",
+                    "Arn",
+                  ],
+                },
+              ],
+            },
+            {
+              "Action": [
+                "dynamodb:BatchGetItem",
+                "dynamodb:Query",
+                "dynamodb:GetItem",
+                "dynamodb:Scan",
+                "dynamodb:ConditionCheckItem",
+                "dynamodb:BatchWriteItem",
+                "dynamodb:PutItem",
+                "dynamodb:UpdateItem",
+                "dynamodb:DeleteItem",
+                "dynamodb:DescribeTable",
+              ],
+              "Effect": "Allow",
+              "Resource": [
+                {
+                  "Fn::GetAtt": [
+                    "TablesUsersTable160FE13D",
+                    "Arn",
+                  ],
+                },
+              ],
+            },
+            {
+              "Action": [
+                "dynamodb:GetRecords",
+                "dynamodb:GetShardIterator",
+              ],
+              "Effect": "Allow",
+              "Resource": [
+                {
+                  "Fn::GetAtt": [
+                    "TablesUsersTable160FE13D",
+                    "Arn",
+                  ],
+                },
+              ],
+            },
+            {
+              "Action": [
+                "dynamodb:BatchGetItem",
+                "dynamodb:Query",
+                "dynamodb:GetItem",
+                "dynamodb:Scan",
+                "dynamodb:ConditionCheckItem",
+                "dynamodb:BatchWriteItem",
+                "dynamodb:PutItem",
+                "dynamodb:UpdateItem",
+                "dynamodb:DeleteItem",
+                "dynamodb:DescribeTable",
+              ],
+              "Effect": "Allow",
+              "Resource": [
+                {
+                  "Fn::GetAtt": [
+                    "TablesUserIdentitiesTableB8A32A70",
+                    "Arn",
+                  ],
+                },
+                {
+                  "Fn::Join": [
+                    "",
+                    [
+                      {
+                        "Fn::GetAtt": [
+                          "TablesUserIdentitiesTableB8A32A70",
+                          "Arn",
+                        ],
+                      },
+                      "/index/*",
+                    ],
+                  ],
+                },
+              ],
+            },
+            {
+              "Action": [
+                "dynamodb:GetRecords",
+                "dynamodb:GetShardIterator",
+              ],
+              "Effect": "Allow",
+              "Resource": [
+                {
+                  "Fn::GetAtt": [
+                    "TablesUserIdentitiesTableB8A32A70",
+                    "Arn",
+                  ],
+                },
+                {
+                  "Fn::Join": [
+                    "",
+                    [
+                      {
+                        "Fn::GetAtt": [
+                          "TablesUserIdentitiesTableB8A32A70",
+                          "Arn",
+                        ],
+                      },
+                      "/index/*",
+                    ],
+                  ],
+                },
+              ],
+            },
+            {
+              "Action": [
+                "dynamodb:BatchGetItem",
+                "dynamodb:Query",
+                "dynamodb:GetItem",
+                "dynamodb:Scan",
+                "dynamodb:ConditionCheckItem",
+                "dynamodb:BatchWriteItem",
+                "dynamodb:PutItem",
+                "dynamodb:UpdateItem",
+                "dynamodb:DeleteItem",
+                "dynamodb:DescribeTable",
+              ],
+              "Effect": "Allow",
+              "Resource": [
+                {
+                  "Fn::GetAtt": [
+                    "TablesTenantsTableA968EFE8",
+                    "Arn",
+                  ],
+                },
+              ],
+            },
+            {
+              "Action": [
+                "dynamodb:GetRecords",
+                "dynamodb:GetShardIterator",
+              ],
+              "Effect": "Allow",
+              "Resource": [
+                {
+                  "Fn::GetAtt": [
+                    "TablesTenantsTableA968EFE8",
+                    "Arn",
+                  ],
+                },
+              ],
+            },
+            {
+              "Action": [
+                "dynamodb:BatchGetItem",
+                "dynamodb:Query",
+                "dynamodb:GetItem",
+                "dynamodb:Scan",
+                "dynamodb:ConditionCheckItem",
+                "dynamodb:BatchWriteItem",
+                "dynamodb:PutItem",
+                "dynamodb:UpdateItem",
+                "dynamodb:DeleteItem",
+                "dynamodb:DescribeTable",
+              ],
+              "Effect": "Allow",
+              "Resource": [
+                {
+                  "Fn::GetAtt": [
+                    "TablesAgentsTableCDC9F8B4",
+                    "Arn",
+                  ],
+                },
+                {
+                  "Fn::Join": [
+                    "",
+                    [
+                      {
+                        "Fn::GetAtt": [
+                          "TablesAgentsTableCDC9F8B4",
+                          "Arn",
+                        ],
+                      },
+                      "/index/*",
+                    ],
+                  ],
+                },
+              ],
+            },
+            {
+              "Action": [
+                "dynamodb:GetRecords",
+                "dynamodb:GetShardIterator",
+              ],
+              "Effect": "Allow",
+              "Resource": [
+                {
+                  "Fn::GetAtt": [
+                    "TablesAgentsTableCDC9F8B4",
+                    "Arn",
+                  ],
+                },
+                {
+                  "Fn::Join": [
+                    "",
+                    [
+                      {
+                        "Fn::GetAtt": [
+                          "TablesAgentsTableCDC9F8B4",
+                          "Arn",
+                        ],
+                      },
+                      "/index/*",
+                    ],
+                  ],
+                },
+              ],
+            },
+            {
+              "Action": [
+                "s3:ListBucket",
+                "s3:GetObject",
+                "s3:PutObject",
+                "s3:DeleteObject",
+              ],
+              "Effect": "Allow",
+              "Resource": [
+                {
+                  "Fn::Join": [
+                    "",
+                    [
+                      "arn:aws:s3:::",
+                      {
+                        "Fn::ImportValue": "Dev-mab-booking-DocsBucket",
+                      },
+                    ],
+                  ],
+                },
+                {
+                  "Fn::Join": [
+                    "",
+                    [
+                      "arn:aws:s3:::",
+                      {
+                        "Fn::ImportValue": "Dev-mab-booking-DocsBucket",
+                      },
+                      "/*",
+                    ],
+                  ],
+                },
+              ],
+            },
+            {
+              "Action": [
+                "bedrock-agent:StartIngestionJob",
+                "bedrock-agent:GetIngestionJob",
+                "bedrock-agent:ListIngestionJobs",
+              ],
+              "Effect": "Allow",
+              "Resource": {
+                "Fn::ImportValue": "Dev-mab-booking-KbArn",
+              },
+            },
+            {
+              "Action": [
+                "cloudformation:DescribeStacks",
+                "cloudformation:ListStacks",
+              ],
+              "Effect": "Allow",
+              "Resource": "arn:aws:cloudformation:us-east-1:000000000000:stack/TwaiTenantStack-*/*",
+            },
+            {
+              "Action": [
+                "cognito-idp:AdminCreateUser",
+                "cognito-idp:AdminDeleteUser",
+                "cognito-idp:AdminGetUser",
+                "cognito-idp:AdminAddUserToGroup",
+                "cognito-idp:AdminRemoveUserFromGroup",
+                "cognito-idp:AdminResetUserPassword",
+                "cognito-idp:AdminDisableUser",
+                "cognito-idp:AdminEnableUser",
+                "cognito-idp:ListUsers",
+                "cognito-idp:ListUsersInGroup",
+              ],
+              "Effect": "Allow",
+              "Resource": {
+                "Fn::GetAtt": [
+                  "PoolUserPool04A1AA15",
+                  "Arn",
+                ],
+              },
+            },
+          ],
+          "Version": "2012-10-17",
+        },
+        "PolicyName": "FnFunctionServiceRoleDefaultPolicyA68A4A84",
+        "Roles": [
+          {
+            "Ref": "FnFunctionServiceRoleB6EAE713",
+          },
+        ],
+      },
+      "Type": "AWS::IAM::Policy",
+    },
+    "PoolSuperadminGroup95FD8C4B": {
+      "Properties": {
+        "Description": "Operators with platform-wide privileges.",
+        "GroupName": "superadmin",
+        "UserPoolId": {
+          "Ref": "PoolUserPool04A1AA15",
+        },
+      },
+      "Type": "AWS::Cognito::UserPoolGroup",
+    },
+    "PoolUserPool04A1AA15": {
+      "DeletionPolicy": "Delete",
+      "Properties": {
+        "AccountRecoverySetting": {
+          "RecoveryMechanisms": [
+            {
+              "Name": "verified_email",
+              "Priority": 1,
+            },
+          ],
+        },
+        "AdminCreateUserConfig": {
+          "AllowAdminCreateUserOnly": true,
+        },
+        "AutoVerifiedAttributes": [
+          "email",
+        ],
+        "EmailVerificationMessage": "The verification code to your new account is {####}",
+        "EmailVerificationSubject": "Verify your new account",
+        "EnabledMfas": [
+          "SOFTWARE_TOKEN_MFA",
+        ],
+        "MfaConfiguration": "ON",
+        "Policies": {
+          "PasswordPolicy": {
+            "MinimumLength": 12,
+            "RequireLowercase": true,
+            "RequireNumbers": true,
+            "RequireSymbols": true,
+            "RequireUppercase": true,
+            "TemporaryPasswordValidityDays": 3,
+          },
+        },
+        "Schema": [
+          {
+            "Mutable": false,
+            "Name": "email",
+            "Required": true,
+          },
+        ],
+        "SmsVerificationMessage": "The verification code to your new account is {####}",
+        "UserPoolName": "twai-ops-dev",
+        "UsernameAttributes": [
+          "email",
+        ],
+        "VerificationMessageTemplate": {
+          "DefaultEmailOption": "CONFIRM_WITH_CODE",
+          "EmailMessage": "The verification code to your new account is {####}",
+          "EmailSubject": "Verify your new account",
+          "SmsMessage": "The verification code to your new account is {####}",
+        },
+      },
+      "Type": "AWS::Cognito::UserPool",
+      "UpdateReplacePolicy": "Delete",
+    },
+    "PoolUserPoolAppClient737A82A7": {
+      "Properties": {
+        "AccessTokenValidity": 60,
+        "AllowedOAuthFlows": [
+          "code",
+        ],
+        "AllowedOAuthFlowsUserPoolClient": true,
+        "AllowedOAuthScopes": [
+          "openid",
+          "email",
+          "profile",
+        ],
+        "CallbackURLs": [
+          "https://ops.example.com/auth/callback",
+        ],
+        "ClientName": "twai-ops-dev",
+        "EnableTokenRevocation": true,
+        "ExplicitAuthFlows": [
+          "ALLOW_USER_SRP_AUTH",
+          "ALLOW_REFRESH_TOKEN_AUTH",
+        ],
+        "GenerateSecret": false,
+        "IdTokenValidity": 60,
+        "LogoutURLs": [
+          "https://ops.example.com/",
+        ],
+        "PreventUserExistenceErrors": "ENABLED",
+        "RefreshTokenValidity": 43200,
+        "SupportedIdentityProviders": [
+          "COGNITO",
+        ],
+        "TokenValidityUnits": {
+          "AccessToken": "minutes",
+          "IdToken": "minutes",
+          "RefreshToken": "minutes",
+        },
+        "UserPoolId": {
+          "Ref": "PoolUserPool04A1AA15",
+        },
+      },
+      "Type": "AWS::Cognito::UserPoolClient",
+    },
+    "PoolUserPoolDomain99B4C074": {
+      "Properties": {
+        "Domain": "twai-ops-dev",
+        "UserPoolId": {
+          "Ref": "PoolUserPool04A1AA15",
+        },
+      },
+      "Type": "AWS::Cognito::UserPoolDomain",
+    },
+    "TablesAgentsTableCDC9F8B4": {
+      "DeletionPolicy": "Delete",
+      "Properties": {
+        "AttributeDefinitions": [
+          {
+            "AttributeName": "agentId",
+            "AttributeType": "S",
+          },
+          {
+            "AttributeName": "tenantId",
+            "AttributeType": "S",
+          },
+        ],
+        "BillingMode": "PAY_PER_REQUEST",
+        "GlobalSecondaryIndexes": [
+          {
+            "IndexName": "TenantId",
+            "KeySchema": [
+              {
+                "AttributeName": "tenantId",
+                "KeyType": "HASH",
+              },
+              {
+                "AttributeName": "agentId",
+                "KeyType": "RANGE",
+              },
+            ],
+            "Projection": {
+              "ProjectionType": "ALL",
+            },
+          },
+        ],
+        "KeySchema": [
+          {
+            "AttributeName": "agentId",
+            "KeyType": "HASH",
+          },
+        ],
+        "PointInTimeRecoverySpecification": {
+          "PointInTimeRecoveryEnabled": false,
+        },
+        "SSESpecification": {
+          "SSEEnabled": true,
+        },
+        "TableName": "twai-dev-webconsole-agents",
+      },
+      "Type": "AWS::DynamoDB::Table",
+      "UpdateReplacePolicy": "Delete",
+    },
+    "TablesDemoTableBC9EA358": {
+      "DeletionPolicy": "Delete",
+      "Properties": {
+        "AttributeDefinitions": [
+          {
+            "AttributeName": "id",
+            "AttributeType": "S",
+          },
+        ],
+        "BillingMode": "PAY_PER_REQUEST",
+        "KeySchema": [
+          {
+            "AttributeName": "id",
+            "KeyType": "HASH",
+          },
+        ],
+        "PointInTimeRecoverySpecification": {
+          "PointInTimeRecoveryEnabled": false,
+        },
+        "SSESpecification": {
+          "SSEEnabled": true,
+        },
+        "TableName": "twai-dev-webconsole-demo",
+      },
+      "Type": "AWS::DynamoDB::Table",
+      "UpdateReplacePolicy": "Delete",
+    },
+    "TablesTenantsTableA968EFE8": {
+      "DeletionPolicy": "Delete",
+      "Properties": {
+        "AttributeDefinitions": [
+          {
+            "AttributeName": "tenantId",
+            "AttributeType": "S",
+          },
+        ],
+        "BillingMode": "PAY_PER_REQUEST",
+        "KeySchema": [
+          {
+            "AttributeName": "tenantId",
+            "KeyType": "HASH",
+          },
+        ],
+        "PointInTimeRecoverySpecification": {
+          "PointInTimeRecoveryEnabled": false,
+        },
+        "SSESpecification": {
+          "SSEEnabled": true,
+        },
+        "TableName": "twai-dev-webconsole-tenants",
+      },
+      "Type": "AWS::DynamoDB::Table",
+      "UpdateReplacePolicy": "Delete",
+    },
+    "TablesUserIdentitiesTableB8A32A70": {
+      "DeletionPolicy": "Delete",
+      "Properties": {
+        "AttributeDefinitions": [
+          {
+            "AttributeName": "userId",
+            "AttributeType": "S",
+          },
+          {
+            "AttributeName": "provider",
+            "AttributeType": "S",
+          },
+          {
+            "AttributeName": "externalId",
+            "AttributeType": "S",
+          },
+        ],
+        "BillingMode": "PAY_PER_REQUEST",
+        "GlobalSecondaryIndexes": [
+          {
+            "IndexName": "ProviderExternalId",
+            "KeySchema": [
+              {
+                "AttributeName": "provider",
+                "KeyType": "HASH",
+              },
+              {
+                "AttributeName": "externalId",
+                "KeyType": "RANGE",
+              },
+            ],
+            "Projection": {
+              "ProjectionType": "ALL",
+            },
+          },
+        ],
+        "KeySchema": [
+          {
+            "AttributeName": "userId",
+            "KeyType": "HASH",
+          },
+          {
+            "AttributeName": "provider",
+            "KeyType": "RANGE",
+          },
+        ],
+        "PointInTimeRecoverySpecification": {
+          "PointInTimeRecoveryEnabled": false,
+        },
+        "SSESpecification": {
+          "SSEEnabled": true,
+        },
+        "TableName": "twai-dev-webconsole-user-identities",
+      },
+      "Type": "AWS::DynamoDB::Table",
+      "UpdateReplacePolicy": "Delete",
+    },
+    "TablesUsersTable160FE13D": {
+      "DeletionPolicy": "Delete",
+      "Properties": {
+        "AttributeDefinitions": [
+          {
+            "AttributeName": "userId",
+            "AttributeType": "S",
+          },
+        ],
+        "BillingMode": "PAY_PER_REQUEST",
+        "KeySchema": [
+          {
+            "AttributeName": "userId",
+            "KeyType": "HASH",
+          },
+        ],
+        "PointInTimeRecoverySpecification": {
+          "PointInTimeRecoveryEnabled": false,
+        },
+        "SSESpecification": {
+          "SSEEnabled": true,
+        },
+        "TableName": "twai-dev-webconsole-users",
+      },
+      "Type": "AWS::DynamoDB::Table",
+      "UpdateReplacePolicy": "Delete",
+    },
+  },
+  "Rules": {
+    "CheckBootstrapVersion": {
+      "Assertions": [
+        {
+          "Assert": {
+            "Fn::Not": [
+              {
+                "Fn::Contains": [
+                  [
+                    "1",
+                    "2",
+                    "3",
+                    "4",
+                    "5",
+                  ],
+                  {
+                    "Ref": "BootstrapVersion",
+                  },
+                ],
+              },
+            ],
+          },
+          "AssertDescription": "CDK bootstrap stack version 6 required. Please run 'cdk bootstrap' with a recent version of the CDK CLI.",
+        },
+      ],
+    },
+  },
+}
+`;
+
+exports[`webconsoleFunction — synthesised template > matches the locked snapshot (Prod, with pool) 1`] = `
+{
+  "Outputs": {
+    "FnFunctionArnA5EE74AD": {
+      "Export": {
+        "Name": "Prod-WebconsoleFunctionArn",
+      },
+      "Value": {
+        "Fn::GetAtt": [
+          "FnFunction06372625",
+          "Arn",
+        ],
+      },
+    },
+    "FnFunctionName71AC0B48": {
+      "Export": {
+        "Name": "Prod-WebconsoleFunctionName",
+      },
+      "Value": {
+        "Ref": "FnFunction06372625",
+      },
+    },
+    "FnFunctionUrl11197881": {
+      "Description": "Internal origin URL for CloudFront. Direct access returns 403.",
+      "Export": {
+        "Name": "Prod-WebconsoleFunctionUrl",
+      },
+      "Value": {
+        "Fn::GetAtt": [
+          "FnFunctionFunctionUrlE5E6AFD7",
+          "FunctionUrl",
+        ],
+      },
+    },
+    "PoolUserPoolArn2CB1A5DA": {
+      "Export": {
+        "Name": "Prod-WebconsoleUserPoolArn",
+      },
+      "Value": {
+        "Fn::GetAtt": [
+          "PoolUserPool04A1AA15",
+          "Arn",
+        ],
+      },
+    },
+    "PoolUserPoolClientIdA9C253E9": {
+      "Export": {
+        "Name": "Prod-WebconsoleUserPoolClientId",
+      },
+      "Value": {
+        "Ref": "PoolUserPoolAppClient737A82A7",
+      },
+    },
+    "PoolUserPoolDomain07A1F5DE": {
+      "Export": {
+        "Name": "Prod-WebconsoleUserPoolDomain",
+      },
+      "Value": {
+        "Ref": "PoolUserPoolDomain99B4C074",
+      },
+    },
+    "PoolUserPoolId3A10186F": {
+      "Export": {
+        "Name": "Prod-WebconsoleUserPoolId",
+      },
+      "Value": {
+        "Ref": "PoolUserPool04A1AA15",
+      },
+    },
+    "TablesAgentsTableName7F4C0219": {
+      "Export": {
+        "Name": "Prod-WebconsoleAgentsTableName",
+      },
+      "Value": {
+        "Ref": "TablesAgentsTableCDC9F8B4",
+      },
+    },
+    "TablesDemoTableName7EF6BA20": {
+      "Export": {
+        "Name": "Prod-WebconsoleDemoTableName",
+      },
+      "Value": {
+        "Ref": "TablesDemoTableBC9EA358",
+      },
+    },
+    "TablesTenantsTableNameF30E7B63": {
+      "Export": {
+        "Name": "Prod-WebconsoleTenantsTableName",
+      },
+      "Value": {
+        "Ref": "TablesTenantsTableA968EFE8",
+      },
+    },
+    "TablesUserIdentitiesTableName208829CE": {
+      "Export": {
+        "Name": "Prod-WebconsoleUserIdentitiesTableName",
+      },
+      "Value": {
+        "Ref": "TablesUserIdentitiesTableB8A32A70",
+      },
+    },
+    "TablesUsersTableName993FE3CA": {
+      "Export": {
+        "Name": "Prod-WebconsoleUsersTableName",
+      },
+      "Value": {
+        "Ref": "TablesUsersTable160FE13D",
+      },
+    },
+  },
+  "Parameters": {
+    "BootstrapVersion": {
+      "Default": "/cdk-bootstrap/hnb659fds/version",
+      "Description": "Version of the CDK Bootstrap resources in this environment, automatically retrieved from SSM Parameter Store. [cdk:skip]",
+      "Type": "AWS::SSM::Parameter::Value<String>",
+    },
+  },
+  "Resources": {
+    "FnFunction06372625": {
+      "DependsOn": [
+        "FnFunctionServiceRoleDefaultPolicyA68A4A84",
+        "FnFunctionServiceRoleB6EAE713",
+      ],
+      "Properties": {
+        "Architectures": [
+          "arm64",
+        ],
+        "Code": {
+          "S3Bucket": "cdk-hnb659fds-assets-000000000000-us-east-1",
+          "S3Key": "c37b866de3a8859eae14d45273030064b8f17dc69d239f414205d36659c084c2.zip",
+        },
+        "Environment": {
+          "Variables": {
+            "AUTH_PROVIDER": "cognito",
+            "COGNITO_CALLBACK_URL": "https://ops.example.com/auth/callback",
+            "COGNITO_LOGOUT_URL": "https://ops.example.com/",
+            "COGNITO_USER_POOL_CLIENT_ID": {
+              "Ref": "PoolUserPoolAppClient737A82A7",
+            },
+            "COGNITO_USER_POOL_DOMAIN": {
+              "Ref": "PoolUserPoolDomain99B4C074",
+            },
+            "COGNITO_USER_POOL_ID": {
+              "Ref": "PoolUserPool04A1AA15",
+            },
+            "DB_DIALECT": "dynamodb",
+            "DYNAMODB_AGENTS_TABLE": {
+              "Ref": "TablesAgentsTableCDC9F8B4",
+            },
+            "DYNAMODB_DEMO_TABLE": {
+              "Ref": "TablesDemoTableBC9EA358",
+            },
+            "DYNAMODB_TENANTS_TABLE": {
+              "Ref": "TablesTenantsTableA968EFE8",
+            },
+            "DYNAMODB_USERS_TABLE": {
+              "Ref": "TablesUsersTable160FE13D",
+            },
+            "DYNAMODB_USER_IDENTITIES_TABLE": {
+              "Ref": "TablesUserIdentitiesTableB8A32A70",
+            },
+            "NODE_ENV": "production",
+            "NODE_OPTIONS": "--enable-source-maps",
+          },
+        },
+        "FunctionName": "twai-webconsole-prod",
+        "Handler": "server/index.handler",
+        "MemorySize": 1024,
+        "Role": {
+          "Fn::GetAtt": [
+            "FnFunctionServiceRoleB6EAE713",
+            "Arn",
+          ],
+        },
+        "Runtime": "nodejs24.x",
+        "Timeout": 30,
+      },
+      "Type": "AWS::Lambda::Function",
+    },
+    "FnFunctionFunctionUrlE5E6AFD7": {
+      "Properties": {
+        "AuthType": "AWS_IAM",
+        "InvokeMode": "BUFFERED",
+        "TargetFunctionArn": {
+          "Fn::GetAtt": [
+            "FnFunction06372625",
+            "Arn",
+          ],
+        },
+      },
+      "Type": "AWS::Lambda::Url",
+    },
+    "FnFunctionServiceRoleB6EAE713": {
+      "Properties": {
+        "AssumeRolePolicyDocument": {
+          "Statement": [
+            {
+              "Action": "sts:AssumeRole",
+              "Effect": "Allow",
+              "Principal": {
+                "Service": "lambda.amazonaws.com",
+              },
+            },
+          ],
+          "Version": "2012-10-17",
+        },
+        "ManagedPolicyArns": [
+          {
+            "Fn::Join": [
+              "",
+              [
+                "arn:",
+                {
+                  "Ref": "AWS::Partition",
+                },
+                ":iam::aws:policy/service-role/AWSLambdaBasicExecutionRole",
+              ],
+            ],
+          },
+        ],
+      },
+      "Type": "AWS::IAM::Role",
+    },
+    "FnFunctionServiceRoleDefaultPolicyA68A4A84": {
+      "Properties": {
+        "PolicyDocument": {
+          "Statement": [
+            {
+              "Action": [
+                "dynamodb:BatchGetItem",
+                "dynamodb:Query",
+                "dynamodb:GetItem",
+                "dynamodb:Scan",
+                "dynamodb:ConditionCheckItem",
+                "dynamodb:BatchWriteItem",
+                "dynamodb:PutItem",
+                "dynamodb:UpdateItem",
+                "dynamodb:DeleteItem",
+                "dynamodb:DescribeTable",
+              ],
+              "Effect": "Allow",
+              "Resource": [
+                {
+                  "Fn::GetAtt": [
+                    "TablesDemoTableBC9EA358",
+                    "Arn",
+                  ],
+                },
+              ],
+            },
+            {
+              "Action": [
+                "dynamodb:GetRecords",
+                "dynamodb:GetShardIterator",
+              ],
+              "Effect": "Allow",
+              "Resource": [
+                {
+                  "Fn::GetAtt": [
+                    "TablesDemoTableBC9EA358",
+                    "Arn",
+                  ],
+                },
+              ],
+            },
+            {
+              "Action": [
+                "dynamodb:BatchGetItem",
+                "dynamodb:Query",
+                "dynamodb:GetItem",
+                "dynamodb:Scan",
+                "dynamodb:ConditionCheckItem",
+                "dynamodb:BatchWriteItem",
+                "dynamodb:PutItem",
+                "dynamodb:UpdateItem",
+                "dynamodb:DeleteItem",
+                "dynamodb:DescribeTable",
+              ],
+              "Effect": "Allow",
+              "Resource": [
+                {
+                  "Fn::GetAtt": [
+                    "TablesUsersTable160FE13D",
+                    "Arn",
+                  ],
+                },
+              ],
+            },
+            {
+              "Action": [
+                "dynamodb:GetRecords",
+                "dynamodb:GetShardIterator",
+              ],
+              "Effect": "Allow",
+              "Resource": [
+                {
+                  "Fn::GetAtt": [
+                    "TablesUsersTable160FE13D",
+                    "Arn",
+                  ],
+                },
+              ],
+            },
+            {
+              "Action": [
+                "dynamodb:BatchGetItem",
+                "dynamodb:Query",
+                "dynamodb:GetItem",
+                "dynamodb:Scan",
+                "dynamodb:ConditionCheckItem",
+                "dynamodb:BatchWriteItem",
+                "dynamodb:PutItem",
+                "dynamodb:UpdateItem",
+                "dynamodb:DeleteItem",
+                "dynamodb:DescribeTable",
+              ],
+              "Effect": "Allow",
+              "Resource": [
+                {
+                  "Fn::GetAtt": [
+                    "TablesUserIdentitiesTableB8A32A70",
+                    "Arn",
+                  ],
+                },
+                {
+                  "Fn::Join": [
+                    "",
+                    [
+                      {
+                        "Fn::GetAtt": [
+                          "TablesUserIdentitiesTableB8A32A70",
+                          "Arn",
+                        ],
+                      },
+                      "/index/*",
+                    ],
+                  ],
+                },
+              ],
+            },
+            {
+              "Action": [
+                "dynamodb:GetRecords",
+                "dynamodb:GetShardIterator",
+              ],
+              "Effect": "Allow",
+              "Resource": [
+                {
+                  "Fn::GetAtt": [
+                    "TablesUserIdentitiesTableB8A32A70",
+                    "Arn",
+                  ],
+                },
+                {
+                  "Fn::Join": [
+                    "",
+                    [
+                      {
+                        "Fn::GetAtt": [
+                          "TablesUserIdentitiesTableB8A32A70",
+                          "Arn",
+                        ],
+                      },
+                      "/index/*",
+                    ],
+                  ],
+                },
+              ],
+            },
+            {
+              "Action": [
+                "dynamodb:BatchGetItem",
+                "dynamodb:Query",
+                "dynamodb:GetItem",
+                "dynamodb:Scan",
+                "dynamodb:ConditionCheckItem",
+                "dynamodb:BatchWriteItem",
+                "dynamodb:PutItem",
+                "dynamodb:UpdateItem",
+                "dynamodb:DeleteItem",
+                "dynamodb:DescribeTable",
+              ],
+              "Effect": "Allow",
+              "Resource": [
+                {
+                  "Fn::GetAtt": [
+                    "TablesTenantsTableA968EFE8",
+                    "Arn",
+                  ],
+                },
+              ],
+            },
+            {
+              "Action": [
+                "dynamodb:GetRecords",
+                "dynamodb:GetShardIterator",
+              ],
+              "Effect": "Allow",
+              "Resource": [
+                {
+                  "Fn::GetAtt": [
+                    "TablesTenantsTableA968EFE8",
+                    "Arn",
+                  ],
+                },
+              ],
+            },
+            {
+              "Action": [
+                "dynamodb:BatchGetItem",
+                "dynamodb:Query",
+                "dynamodb:GetItem",
+                "dynamodb:Scan",
+                "dynamodb:ConditionCheckItem",
+                "dynamodb:BatchWriteItem",
+                "dynamodb:PutItem",
+                "dynamodb:UpdateItem",
+                "dynamodb:DeleteItem",
+                "dynamodb:DescribeTable",
+              ],
+              "Effect": "Allow",
+              "Resource": [
+                {
+                  "Fn::GetAtt": [
+                    "TablesAgentsTableCDC9F8B4",
+                    "Arn",
+                  ],
+                },
+                {
+                  "Fn::Join": [
+                    "",
+                    [
+                      {
+                        "Fn::GetAtt": [
+                          "TablesAgentsTableCDC9F8B4",
+                          "Arn",
+                        ],
+                      },
+                      "/index/*",
+                    ],
+                  ],
+                },
+              ],
+            },
+            {
+              "Action": [
+                "dynamodb:GetRecords",
+                "dynamodb:GetShardIterator",
+              ],
+              "Effect": "Allow",
+              "Resource": [
+                {
+                  "Fn::GetAtt": [
+                    "TablesAgentsTableCDC9F8B4",
+                    "Arn",
+                  ],
+                },
+                {
+                  "Fn::Join": [
+                    "",
+                    [
+                      {
+                        "Fn::GetAtt": [
+                          "TablesAgentsTableCDC9F8B4",
+                          "Arn",
+                        ],
+                      },
+                      "/index/*",
+                    ],
+                  ],
+                },
+              ],
+            },
+            {
+              "Action": [
+                "s3:ListBucket",
+                "s3:GetObject",
+                "s3:PutObject",
+                "s3:DeleteObject",
+              ],
+              "Effect": "Allow",
+              "Resource": [
+                {
+                  "Fn::Join": [
+                    "",
+                    [
+                      "arn:aws:s3:::",
+                      {
+                        "Fn::ImportValue": "Prod-mab-booking-DocsBucket",
+                      },
+                    ],
+                  ],
+                },
+                {
+                  "Fn::Join": [
+                    "",
+                    [
+                      "arn:aws:s3:::",
+                      {
+                        "Fn::ImportValue": "Prod-mab-booking-DocsBucket",
+                      },
+                      "/*",
+                    ],
+                  ],
+                },
+              ],
+            },
+            {
+              "Action": [
+                "bedrock-agent:StartIngestionJob",
+                "bedrock-agent:GetIngestionJob",
+                "bedrock-agent:ListIngestionJobs",
+              ],
+              "Effect": "Allow",
+              "Resource": {
+                "Fn::ImportValue": "Prod-mab-booking-KbArn",
+              },
+            },
+            {
+              "Action": [
+                "cloudformation:DescribeStacks",
+                "cloudformation:ListStacks",
+              ],
+              "Effect": "Allow",
+              "Resource": "arn:aws:cloudformation:us-east-1:000000000000:stack/TwaiTenantStack-*/*",
+            },
+            {
+              "Action": [
+                "cognito-idp:AdminCreateUser",
+                "cognito-idp:AdminDeleteUser",
+                "cognito-idp:AdminGetUser",
+                "cognito-idp:AdminAddUserToGroup",
+                "cognito-idp:AdminRemoveUserFromGroup",
+                "cognito-idp:AdminResetUserPassword",
+                "cognito-idp:AdminDisableUser",
+                "cognito-idp:AdminEnableUser",
+                "cognito-idp:ListUsers",
+                "cognito-idp:ListUsersInGroup",
+              ],
+              "Effect": "Allow",
+              "Resource": {
+                "Fn::GetAtt": [
+                  "PoolUserPool04A1AA15",
+                  "Arn",
+                ],
+              },
+            },
+          ],
+          "Version": "2012-10-17",
+        },
+        "PolicyName": "FnFunctionServiceRoleDefaultPolicyA68A4A84",
+        "Roles": [
+          {
+            "Ref": "FnFunctionServiceRoleB6EAE713",
+          },
+        ],
+      },
+      "Type": "AWS::IAM::Policy",
+    },
+    "PoolSuperadminGroup95FD8C4B": {
+      "Properties": {
+        "Description": "Operators with platform-wide privileges.",
+        "GroupName": "superadmin",
+        "UserPoolId": {
+          "Ref": "PoolUserPool04A1AA15",
+        },
+      },
+      "Type": "AWS::Cognito::UserPoolGroup",
+    },
+    "PoolUserPool04A1AA15": {
+      "DeletionPolicy": "Retain",
+      "Properties": {
+        "AccountRecoverySetting": {
+          "RecoveryMechanisms": [
+            {
+              "Name": "verified_email",
+              "Priority": 1,
+            },
+          ],
+        },
+        "AdminCreateUserConfig": {
+          "AllowAdminCreateUserOnly": true,
+        },
+        "AutoVerifiedAttributes": [
+          "email",
+        ],
+        "EmailVerificationMessage": "The verification code to your new account is {####}",
+        "EmailVerificationSubject": "Verify your new account",
+        "EnabledMfas": [
+          "SOFTWARE_TOKEN_MFA",
+        ],
+        "MfaConfiguration": "ON",
+        "Policies": {
+          "PasswordPolicy": {
+            "MinimumLength": 12,
+            "RequireLowercase": true,
+            "RequireNumbers": true,
+            "RequireSymbols": true,
+            "RequireUppercase": true,
+            "TemporaryPasswordValidityDays": 3,
+          },
+        },
+        "Schema": [
+          {
+            "Mutable": false,
+            "Name": "email",
+            "Required": true,
+          },
+        ],
+        "SmsVerificationMessage": "The verification code to your new account is {####}",
+        "UserPoolName": "twai-ops-prod",
+        "UsernameAttributes": [
+          "email",
+        ],
+        "VerificationMessageTemplate": {
+          "DefaultEmailOption": "CONFIRM_WITH_CODE",
+          "EmailMessage": "The verification code to your new account is {####}",
+          "EmailSubject": "Verify your new account",
+          "SmsMessage": "The verification code to your new account is {####}",
+        },
+      },
+      "Type": "AWS::Cognito::UserPool",
+      "UpdateReplacePolicy": "Retain",
+    },
+    "PoolUserPoolAppClient737A82A7": {
+      "Properties": {
+        "AccessTokenValidity": 60,
+        "AllowedOAuthFlows": [
+          "code",
+        ],
+        "AllowedOAuthFlowsUserPoolClient": true,
+        "AllowedOAuthScopes": [
+          "openid",
+          "email",
+          "profile",
+        ],
+        "CallbackURLs": [
+          "https://ops.example.com/auth/callback",
+        ],
+        "ClientName": "twai-ops-prod",
+        "EnableTokenRevocation": true,
+        "ExplicitAuthFlows": [
+          "ALLOW_USER_SRP_AUTH",
+          "ALLOW_REFRESH_TOKEN_AUTH",
+        ],
+        "GenerateSecret": false,
+        "IdTokenValidity": 60,
+        "LogoutURLs": [
+          "https://ops.example.com/",
+        ],
+        "PreventUserExistenceErrors": "ENABLED",
+        "RefreshTokenValidity": 43200,
+        "SupportedIdentityProviders": [
+          "COGNITO",
+        ],
+        "TokenValidityUnits": {
+          "AccessToken": "minutes",
+          "IdToken": "minutes",
+          "RefreshToken": "minutes",
+        },
+        "UserPoolId": {
+          "Ref": "PoolUserPool04A1AA15",
+        },
+      },
+      "Type": "AWS::Cognito::UserPoolClient",
+    },
+    "PoolUserPoolDomain99B4C074": {
+      "Properties": {
+        "Domain": "twai-ops-prod",
+        "UserPoolId": {
+          "Ref": "PoolUserPool04A1AA15",
+        },
+      },
+      "Type": "AWS::Cognito::UserPoolDomain",
+    },
+    "TablesAgentsTableCDC9F8B4": {
+      "DeletionPolicy": "Retain",
+      "Properties": {
+        "AttributeDefinitions": [
+          {
+            "AttributeName": "agentId",
+            "AttributeType": "S",
+          },
+          {
+            "AttributeName": "tenantId",
+            "AttributeType": "S",
+          },
+        ],
+        "BillingMode": "PAY_PER_REQUEST",
+        "GlobalSecondaryIndexes": [
+          {
+            "IndexName": "TenantId",
+            "KeySchema": [
+              {
+                "AttributeName": "tenantId",
+                "KeyType": "HASH",
+              },
+              {
+                "AttributeName": "agentId",
+                "KeyType": "RANGE",
+              },
+            ],
+            "Projection": {
+              "ProjectionType": "ALL",
+            },
+          },
+        ],
+        "KeySchema": [
+          {
+            "AttributeName": "agentId",
+            "KeyType": "HASH",
+          },
+        ],
+        "PointInTimeRecoverySpecification": {
+          "PointInTimeRecoveryEnabled": true,
+        },
+        "SSESpecification": {
+          "SSEEnabled": true,
+        },
+        "TableName": "twai-prod-webconsole-agents",
+      },
+      "Type": "AWS::DynamoDB::Table",
+      "UpdateReplacePolicy": "Retain",
+    },
+    "TablesDemoTableBC9EA358": {
+      "DeletionPolicy": "Retain",
+      "Properties": {
+        "AttributeDefinitions": [
+          {
+            "AttributeName": "id",
+            "AttributeType": "S",
+          },
+        ],
+        "BillingMode": "PAY_PER_REQUEST",
+        "KeySchema": [
+          {
+            "AttributeName": "id",
+            "KeyType": "HASH",
+          },
+        ],
+        "PointInTimeRecoverySpecification": {
+          "PointInTimeRecoveryEnabled": true,
+        },
+        "SSESpecification": {
+          "SSEEnabled": true,
+        },
+        "TableName": "twai-prod-webconsole-demo",
+      },
+      "Type": "AWS::DynamoDB::Table",
+      "UpdateReplacePolicy": "Retain",
+    },
+    "TablesTenantsTableA968EFE8": {
+      "DeletionPolicy": "Retain",
+      "Properties": {
+        "AttributeDefinitions": [
+          {
+            "AttributeName": "tenantId",
+            "AttributeType": "S",
+          },
+        ],
+        "BillingMode": "PAY_PER_REQUEST",
+        "KeySchema": [
+          {
+            "AttributeName": "tenantId",
+            "KeyType": "HASH",
+          },
+        ],
+        "PointInTimeRecoverySpecification": {
+          "PointInTimeRecoveryEnabled": true,
+        },
+        "SSESpecification": {
+          "SSEEnabled": true,
+        },
+        "TableName": "twai-prod-webconsole-tenants",
+      },
+      "Type": "AWS::DynamoDB::Table",
+      "UpdateReplacePolicy": "Retain",
+    },
+    "TablesUserIdentitiesTableB8A32A70": {
+      "DeletionPolicy": "Retain",
+      "Properties": {
+        "AttributeDefinitions": [
+          {
+            "AttributeName": "userId",
+            "AttributeType": "S",
+          },
+          {
+            "AttributeName": "provider",
+            "AttributeType": "S",
+          },
+          {
+            "AttributeName": "externalId",
+            "AttributeType": "S",
+          },
+        ],
+        "BillingMode": "PAY_PER_REQUEST",
+        "GlobalSecondaryIndexes": [
+          {
+            "IndexName": "ProviderExternalId",
+            "KeySchema": [
+              {
+                "AttributeName": "provider",
+                "KeyType": "HASH",
+              },
+              {
+                "AttributeName": "externalId",
+                "KeyType": "RANGE",
+              },
+            ],
+            "Projection": {
+              "ProjectionType": "ALL",
+            },
+          },
+        ],
+        "KeySchema": [
+          {
+            "AttributeName": "userId",
+            "KeyType": "HASH",
+          },
+          {
+            "AttributeName": "provider",
+            "KeyType": "RANGE",
+          },
+        ],
+        "PointInTimeRecoverySpecification": {
+          "PointInTimeRecoveryEnabled": true,
+        },
+        "SSESpecification": {
+          "SSEEnabled": true,
+        },
+        "TableName": "twai-prod-webconsole-user-identities",
+      },
+      "Type": "AWS::DynamoDB::Table",
+      "UpdateReplacePolicy": "Retain",
+    },
+    "TablesUsersTable160FE13D": {
+      "DeletionPolicy": "Retain",
+      "Properties": {
+        "AttributeDefinitions": [
+          {
+            "AttributeName": "userId",
+            "AttributeType": "S",
+          },
+        ],
+        "BillingMode": "PAY_PER_REQUEST",
+        "KeySchema": [
+          {
+            "AttributeName": "userId",
+            "KeyType": "HASH",
+          },
+        ],
+        "PointInTimeRecoverySpecification": {
+          "PointInTimeRecoveryEnabled": true,
+        },
+        "SSESpecification": {
+          "SSEEnabled": true,
+        },
+        "TableName": "twai-prod-webconsole-users",
+      },
+      "Type": "AWS::DynamoDB::Table",
+      "UpdateReplacePolicy": "Retain",
+    },
+  },
+  "Rules": {
+    "CheckBootstrapVersion": {
+      "Assertions": [
+        {
+          "Assert": {
+            "Fn::Not": [
+              {
+                "Fn::Contains": [
+                  [
+                    "1",
+                    "2",
+                    "3",
+                    "4",
+                    "5",
+                  ],
+                  {
+                    "Ref": "BootstrapVersion",
+                  },
+                ],
+              },
+            ],
+          },
+          "AssertDescription": "CDK bootstrap stack version 6 required. Please run 'cdk bootstrap' with a recent version of the CDK CLI.",
+        },
+      ],
+    },
+  },
+}
+`;

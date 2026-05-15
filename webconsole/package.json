@@ -11,7 +11,12 @@
   "scripts": {
     "dev": "vite dev --port 3009",
     "build": "vite build",
-    "build:lambda": "vite build --mode lambda"
+    "build:lambda": "vite build --mode lambda",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest"
   },
   "dependencies": {
     "@aws-sdk/client-dynamodb": "^3.1041.0",

@@ -1,0 +1,389 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`webconsoleUserPool — synthesised template > matches the locked snapshot (Dev) 1`] = `
+{
+  "Outputs": {
+    "PoolUserPoolArn2CB1A5DA": {
+      "Export": {
+        "Name": "Dev-WebconsoleUserPoolArn",
+      },
+      "Value": {
+        "Fn::GetAtt": [
+          "PoolUserPool04A1AA15",
+          "Arn",
+        ],
+      },
+    },
+    "PoolUserPoolClientIdA9C253E9": {
+      "Export": {
+        "Name": "Dev-WebconsoleUserPoolClientId",
+      },
+      "Value": {
+        "Ref": "PoolUserPoolAppClient737A82A7",
+      },
+    },
+    "PoolUserPoolDomain07A1F5DE": {
+      "Export": {
+        "Name": "Dev-WebconsoleUserPoolDomain",
+      },
+      "Value": {
+        "Ref": "PoolUserPoolDomain99B4C074",
+      },
+    },
+    "PoolUserPoolId3A10186F": {
+      "Export": {
+        "Name": "Dev-WebconsoleUserPoolId",
+      },
+      "Value": {
+        "Ref": "PoolUserPool04A1AA15",
+      },
+    },
+  },
+  "Parameters": {
+    "BootstrapVersion": {
+      "Default": "/cdk-bootstrap/hnb659fds/version",
+      "Description": "Version of the CDK Bootstrap resources in this environment, automatically retrieved from SSM Parameter Store. [cdk:skip]",
+      "Type": "AWS::SSM::Parameter::Value<String>",
+    },
+  },
+  "Resources": {
+    "PoolSuperadminGroup95FD8C4B": {
+      "Properties": {
+        "Description": "Operators with platform-wide privileges.",
+        "GroupName": "superadmin",
+        "UserPoolId": {
+          "Ref": "PoolUserPool04A1AA15",
+        },
+      },
+      "Type": "AWS::Cognito::UserPoolGroup",
+    },
+    "PoolUserPool04A1AA15": {
+      "DeletionPolicy": "Delete",
+      "Properties": {
+        "AccountRecoverySetting": {
+          "RecoveryMechanisms": [
+            {
+              "Name": "verified_email",
+              "Priority": 1,
+            },
+          ],
+        },
+        "AdminCreateUserConfig": {
+          "AllowAdminCreateUserOnly": true,
+        },
+        "AutoVerifiedAttributes": [
+          "email",
+        ],
+        "EmailVerificationMessage": "The verification code to your new account is {####}",
+        "EmailVerificationSubject": "Verify your new account",
+        "EnabledMfas": [
+          "SOFTWARE_TOKEN_MFA",
+        ],
+        "MfaConfiguration": "ON",
+        "Policies": {
+          "PasswordPolicy": {
+            "MinimumLength": 12,
+            "RequireLowercase": true,
+            "RequireNumbers": true,
+            "RequireSymbols": true,
+            "RequireUppercase": true,
+            "TemporaryPasswordValidityDays": 3,
+          },
+        },
+        "Schema": [
+          {
+            "Mutable": false,
+            "Name": "email",
+            "Required": true,
+          },
+        ],
+        "SmsVerificationMessage": "The verification code to your new account is {####}",
+        "UserPoolName": "twai-ops-dev",
+        "UsernameAttributes": [
+          "email",
+        ],
+        "VerificationMessageTemplate": {
+          "DefaultEmailOption": "CONFIRM_WITH_CODE",
+          "EmailMessage": "The verification code to your new account is {####}",
+          "EmailSubject": "Verify your new account",
+          "SmsMessage": "The verification code to your new account is {####}",
+        },
+      },
+      "Type": "AWS::Cognito::UserPool",
+      "UpdateReplacePolicy": "Delete",
+    },
+    "PoolUserPoolAppClient737A82A7": {
+      "Properties": {
+        "AccessTokenValidity": 60,
+        "AllowedOAuthFlows": [
+          "code",
+        ],
+        "AllowedOAuthFlowsUserPoolClient": true,
+        "AllowedOAuthScopes": [
+          "openid",
+          "email",
+          "profile",
+        ],
+        "CallbackURLs": [
+          "https://ops.example.com/auth/callback",
+        ],
+        "ClientName": "twai-ops-dev",
+        "EnableTokenRevocation": true,
+        "ExplicitAuthFlows": [
+          "ALLOW_USER_SRP_AUTH",
+          "ALLOW_REFRESH_TOKEN_AUTH",
+        ],
+        "GenerateSecret": false,
+        "IdTokenValidity": 60,
+        "LogoutURLs": [
+          "https://ops.example.com/",
+        ],
+        "PreventUserExistenceErrors": "ENABLED",
+        "RefreshTokenValidity": 43200,
+        "SupportedIdentityProviders": [
+          "COGNITO",
+        ],
+        "TokenValidityUnits": {
+          "AccessToken": "minutes",
+          "IdToken": "minutes",
+          "RefreshToken": "minutes",
+        },
+        "UserPoolId": {
+          "Ref": "PoolUserPool04A1AA15",
+        },
+      },
+      "Type": "AWS::Cognito::UserPoolClient",
+    },
+    "PoolUserPoolDomain99B4C074": {
+      "Properties": {
+        "Domain": "twai-ops-dev",
+        "UserPoolId": {
+          "Ref": "PoolUserPool04A1AA15",
+        },
+      },
+      "Type": "AWS::Cognito::UserPoolDomain",
+    },
+  },
+  "Rules": {
+    "CheckBootstrapVersion": {
+      "Assertions": [
+        {
+          "Assert": {
+            "Fn::Not": [
+              {
+                "Fn::Contains": [
+                  [
+                    "1",
+                    "2",
+                    "3",
+                    "4",
+                    "5",
+                  ],
+                  {
+                    "Ref": "BootstrapVersion",
+                  },
+                ],
+              },
+            ],
+          },
+          "AssertDescription": "CDK bootstrap stack version 6 required. Please run 'cdk bootstrap' with a recent version of the CDK CLI.",
+        },
+      ],
+    },
+  },
+}
+`;
+
+exports[`webconsoleUserPool — synthesised template > matches the locked snapshot (Prod) 1`] = `
+{
+  "Outputs": {
+    "PoolUserPoolArn2CB1A5DA": {
+      "Export": {
+        "Name": "Prod-WebconsoleUserPoolArn",
+      },
+      "Value": {
+        "Fn::GetAtt": [
+          "PoolUserPool04A1AA15",
+          "Arn",
+        ],
+      },
+    },
+    "PoolUserPoolClientIdA9C253E9": {
+      "Export": {
+        "Name": "Prod-WebconsoleUserPoolClientId",
+      },
+      "Value": {
+        "Ref": "PoolUserPoolAppClient737A82A7",
+      },
+    },
+    "PoolUserPoolDomain07A1F5DE": {
+      "Export": {
+        "Name": "Prod-WebconsoleUserPoolDomain",
+      },
+      "Value": {
+        "Ref": "PoolUserPoolDomain99B4C074",
+      },
+    },
+    "PoolUserPoolId3A10186F": {
+      "Export": {
+        "Name": "Prod-WebconsoleUserPoolId",
+      },
+      "Value": {
+        "Ref": "PoolUserPool04A1AA15",
+      },
+    },
+  },
+  "Parameters": {
+    "BootstrapVersion": {
+      "Default": "/cdk-bootstrap/hnb659fds/version",
+      "Description": "Version of the CDK Bootstrap resources in this environment, automatically retrieved from SSM Parameter Store. [cdk:skip]",
+      "Type": "AWS::SSM::Parameter::Value<String>",
+    },
+  },
+  "Resources": {
+    "PoolSuperadminGroup95FD8C4B": {
+      "Properties": {
+        "Description": "Operators with platform-wide privileges.",
+        "GroupName": "superadmin",
+        "UserPoolId": {
+          "Ref": "PoolUserPool04A1AA15",
+        },
+      },
+      "Type": "AWS::Cognito::UserPoolGroup",
+    },
+    "PoolUserPool04A1AA15": {
+      "DeletionPolicy": "Retain",
+      "Properties": {
+        "AccountRecoverySetting": {
+          "RecoveryMechanisms": [
+            {
+              "Name": "verified_email",
+              "Priority": 1,
+            },
+          ],
+        },
+        "AdminCreateUserConfig": {
+          "AllowAdminCreateUserOnly": true,
+        },
+        "AutoVerifiedAttributes": [
+          "email",
+        ],
+        "EmailVerificationMessage": "The verification code to your new account is {####}",
+        "EmailVerificationSubject": "Verify your new account",
+        "EnabledMfas": [
+          "SOFTWARE_TOKEN_MFA",
+        ],
+        "MfaConfiguration": "ON",
+        "Policies": {
+          "PasswordPolicy": {
+            "MinimumLength": 12,
+            "RequireLowercase": true,
+            "RequireNumbers": true,
+            "RequireSymbols": true,
+            "RequireUppercase": true,
+            "TemporaryPasswordValidityDays": 3,
+          },
+        },
+        "Schema": [
+          {
+            "Mutable": false,
+            "Name": "email",
+            "Required": true,
+          },
+        ],
+        "SmsVerificationMessage": "The verification code to your new account is {####}",
+        "UserPoolName": "twai-ops-prod",
+        "UsernameAttributes": [
+          "email",
+        ],
+        "VerificationMessageTemplate": {
+          "DefaultEmailOption": "CONFIRM_WITH_CODE",
+          "EmailMessage": "The verification code to your new account is {####}",
+          "EmailSubject": "Verify your new account",
+          "SmsMessage": "The verification code to your new account is {####}",
+        },
+      },
+      "Type": "AWS::Cognito::UserPool",
+      "UpdateReplacePolicy": "Retain",
+    },
+    "PoolUserPoolAppClient737A82A7": {
+      "Properties": {
+        "AccessTokenValidity": 60,
+        "AllowedOAuthFlows": [
+          "code",
+        ],
+        "AllowedOAuthFlowsUserPoolClient": true,
+        "AllowedOAuthScopes": [
+          "openid",
+          "email",
+          "profile",
+        ],
+        "CallbackURLs": [
+          "https://ops.example.com/auth/callback",
+        ],
+        "ClientName": "twai-ops-prod",
+        "EnableTokenRevocation": true,
+        "ExplicitAuthFlows": [
+          "ALLOW_USER_SRP_AUTH",
+          "ALLOW_REFRESH_TOKEN_AUTH",
+        ],
+        "GenerateSecret": false,
+        "IdTokenValidity": 60,
+        "LogoutURLs": [
+          "https://ops.example.com/",
+        ],
+        "PreventUserExistenceErrors": "ENABLED",
+        "RefreshTokenValidity": 43200,
+        "SupportedIdentityProviders": [
+          "COGNITO",
+        ],
+        "TokenValidityUnits": {
+          "AccessToken": "minutes",
+          "IdToken": "minutes",
+          "RefreshToken": "minutes",
+        },
+        "UserPoolId": {
+          "Ref": "PoolUserPool04A1AA15",
+        },
+      },
+      "Type": "AWS::Cognito::UserPoolClient",
+    },
+    "PoolUserPoolDomain99B4C074": {
+      "Properties": {
+        "Domain": "twai-ops-prod",
+        "UserPoolId": {
+          "Ref": "PoolUserPool04A1AA15",
+        },
+      },
+      "Type": "AWS::Cognito::UserPoolDomain",
+    },
+  },
+  "Rules": {
+    "CheckBootstrapVersion": {
+      "Assertions": [
+        {
+          "Assert": {
+            "Fn::Not": [
+              {
+                "Fn::Contains": [
+                  [
+                    "1",
+                    "2",
+                    "3",
+                    "4",
+                    "5",
+                  ],
+                  {
+                    "Ref": "BootstrapVersion",
+                  },
+                ],
+              },
+            ],
+          },
+          "AssertDescription": "CDK bootstrap stack version 6 required. Please run 'cdk bootstrap' with a recent version of the CDK CLI.",
+        },
+      ],
+    },
+  },
+}
+`;

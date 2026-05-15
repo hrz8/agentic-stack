@@ -9,6 +9,7 @@ const navItems = [
   { to: '/', label: () => m.nav_index() },
   { to: '/home', label: () => m.nav_home() },
   { to: '/playground', label: () => m.nav_playground() },
+  { to: '/dashboard', label: () => m.nav_dashboard() },
   { to: '/about-us', label: () => m.nav_about_us() },
   { to: '/login', label: () => m.nav_login() },
 ] as const;

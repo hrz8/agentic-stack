@@ -6,16 +6,16 @@ import { Construct } from 'constructs';
 
 import { Stages } from '../config.js';
 
-export type CognitoAuthProps = {
+export type ChatUserPoolProps = {
   stage: Stage;
 };
 
-export class CognitoAuth extends Construct {
+export class ChatUserPool extends Construct {
   readonly userPool: cognito.UserPool;
   readonly userPoolClient: cognito.UserPoolClient;
   readonly identityPool: cognito.CfnIdentityPool;
 
-  constructor(scope: Construct, id: string, props: CognitoAuthProps) {
+  constructor(scope: Construct, id: string, props: ChatUserPoolProps) {
     super(scope, id);
 
     const { stage } = props;

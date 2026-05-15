@@ -6,6 +6,7 @@
   "nav_index": "Indeks",
   "nav_home": "Beranda",
   "nav_playground": "Playground",
+  "nav_dashboard": "Dasbor",
   "nav_about_us": "Tentang Kami",
   "nav_login": "Masuk",
 
@@ -28,6 +29,11 @@
   "login_password_label": "Kata sandi",
   "login_submit": "Masuk",
   "login_submit_pending": "Sedang masuk…",
-  "login_success": "Masuk sebagai {email}",
-  "login_error_invalid_credentials": "Kredensial tidak valid"
+  "login_error_invalid_credentials": "Kredensial tidak valid",
+
+  "dashboard_title": "Dasbor",
+  "dashboard_description": "Masuk sebagai {email}.",
+  "dashboard_placeholder_note": "Pengelolaan Tenant dan Agent akan muncul di sini.",
+  "dashboard_sign_out": "Keluar",
+  "dashboard_sign_out_pending": "Sedang keluar…"
 }

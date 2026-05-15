@@ -7,14 +7,15 @@ import type { TenantConfig } from './types/tenant.js';
 import { Stack } from 'aws-cdk-lib';
 import * as secretsmanager from 'aws-cdk-lib/aws-secretsmanager';
 
-import { Stages } from './config.js';
+import { Stages, WEBCONSOLE_ORIGINS } from './config.js';
 import { ChatFunction } from './constructs/chat-function.js';
-import { CognitoAuth } from './constructs/cognito.js';
+import { ChatUserPool } from './constructs/chat-user-pool.js';
 import { FrontendDistribution } from './constructs/frontend-distribution.js';
 import { ThreadTable } from './constructs/thread-table.js';
 import { WebconsoleDistribution } from './constructs/webconsole-distribution.js';
 import { WebconsoleFunction } from './constructs/webconsole-function.js';
 import { WebconsoleTables } from './constructs/webconsole-tables.js';
+import { WebconsoleUserPool } from './constructs/webconsole-user-pool.js';
 
 const STACK_NAME = 'TwaiStack';
 
@@ -29,20 +30,11 @@ export class TwaiStack extends Stack {
 
     const { stage, tenants } = props;
 
-    // Cognito — user identity (authenticated + anonymous guest)
-    const auth = new CognitoAuth(this, 'Auth', { stage });
-
-    // DynamoDB table for CopilotKit thread/run persistence
+    const auth = new ChatUserPool(this, 'Auth', { stage });
     const threadTable = new ThreadTable(this, 'ThreadTable', { stage });
 
-    // S3 + CloudFront for the static frontend bundle. Created in Dev only —
-    // Prod will get its own setup (custom domain, real auth) when needed.
-    //
-    // Basic-auth credentials live in Secrets Manager at
-    // `/agent/<stage>/frontend/basicAuth`. We pass the dynamic-reference
-    // strings to FrontendDistribution which uses Fn::Sub (the documented
-    // exception that resolves dynamic refs in its variable map) to inject
-    // them into the CloudFront Function source at deploy time.
+    // Basic-auth credentials are dynamic refs from Secrets Manager so the
+    // CloudFront Function can inject them via Fn::Sub at deploy time.
     const frontend = stage === Stages.Dev
       ? (() => {
           const basicAuthSecret = secretsmanager.Secret.fromSecretNameV2(
@@ -58,7 +50,6 @@ export class TwaiStack extends Stack {
         })()
       : undefined;
 
-    // Chat Lambda — backend proxy that invokes AgentCore Runtime.
     new ChatFunction(this, 'ChatFunction', {
       stage,
       tenants,
@@ -68,19 +59,42 @@ export class TwaiStack extends Stack {
       additionalAllowedOrigins: frontend ? [frontend.url] : [],
     });
 
-    // Webconsole — frontend application for managing agents, KBs, memories, etc.
-    // The Function URL is locked to AUTH_TYPE: AWS_IAM and reachable only
-    // through CloudFront's OAC. WebconsoleDistribution internally provisions
-    // the Lambda@Edge function that adds x-amz-content-sha256 to viewer
-    // requests so SigV4 verification succeeds for browser POSTs.
     const webconsoleTables = new WebconsoleTables(this, 'WebconsoleTables', { stage });
+
+    const webconsoleEnvSecret = secretsmanager.Secret.fromSecretNameV2(
+      this,
+      'WebconsoleEnvSecret',
+      `/agent/${stage.toLowerCase()}/webconsole/env`,
+    );
+
     const webconsoleFn = new WebconsoleFunction(this, 'WebconsoleFunction', {
       stage,
       tables: webconsoleTables,
+      tenants,
+      sessionCookieSecret: webconsoleEnvSecret
+        .secretValueFromJson('SESSION_COOKIE_SECRET')
+        .unsafeUnwrap(),
     });
     new WebconsoleDistribution(this, 'WebconsoleDistribution', {
       stage,
       functionUrl: webconsoleFn.functionUrl,
     });
+
+    // Pool origins are literal strings (not refs to the distribution) to
+    // avoid Function→Distribution→FunctionUrl→Function cycle.
+    const { lambda: lambdaOrigin, additionalPoolOrigins } = WEBCONSOLE_ORIGINS[stage];
+    const poolOrigins = [lambdaOrigin, ...additionalPoolOrigins];
+
+    const webconsoleUserPool = new WebconsoleUserPool(this, 'WebconsoleUserPool', {
+      stage,
+      callbackUrls: poolOrigins.map(o => `${o}/auth/callback`),
+      logoutUrls: poolOrigins.map(o => `${o}/`),
+    });
+
+    webconsoleFn.bindUserPool(
+      webconsoleUserPool,
+      `${lambdaOrigin}/auth/callback`,
+      `${lambdaOrigin}/`,
+    );
   }
 }

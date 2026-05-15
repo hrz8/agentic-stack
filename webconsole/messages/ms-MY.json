@@ -6,6 +6,7 @@
   "nav_index": "Indeks",
   "nav_home": "Laman Utama",
   "nav_playground": "Playground",
+  "nav_dashboard": "Papan Pemuka",
   "nav_about_us": "Tentang Kami",
   "nav_login": "Log Masuk",
 
@@ -28,6 +29,11 @@
   "login_password_label": "Kata laluan",
   "login_submit": "Log Masuk",
   "login_submit_pending": "Sedang log masuk…",
-  "login_success": "Log masuk sebagai {email}",
-  "login_error_invalid_credentials": "Kelayakan tidak sah"
+  "login_error_invalid_credentials": "Kelayakan tidak sah",
+
+  "dashboard_title": "Papan Pemuka",
+  "dashboard_description": "Log masuk sebagai {email}.",
+  "dashboard_placeholder_note": "Pengurusan Tenant dan Agent akan dipaparkan di sini.",
+  "dashboard_sign_out": "Log Keluar",
+  "dashboard_sign_out_pending": "Sedang log keluar…"
 }

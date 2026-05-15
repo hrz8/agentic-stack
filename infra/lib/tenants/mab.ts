@@ -1,6 +1,6 @@
 import type { TenantBootstrap } from '../types/tenant.js';
 
-import { OauthTokenTable } from '../constructs/oauth-token-table.js';
+import { OauthTokenTable } from '../constructs/mab/oauth-token-table.js';
 
 export type MabTenantResources = {
   readonly oauthTokenTable: OauthTokenTable;

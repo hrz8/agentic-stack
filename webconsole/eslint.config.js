@@ -5,7 +5,13 @@ import simpleImportSort from 'eslint-plugin-simple-import-sort';
 import tseslint from 'typescript-eslint';
 
 export default defineConfig([
-  globalIgnores(['dist']),
+  globalIgnores([
+    'dist',
+    '.output',
+    '.tanstack',
+    'src/paraglide',
+    'src/routeTree.gen.ts',
+  ]),
   {
     files: ['**/*.{js,ts,tsx}'],
     plugins: {

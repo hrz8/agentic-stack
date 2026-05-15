@@ -1,4 +1,4 @@
-import { createFileRoute, useRouter } from '@tanstack/react-router';
+import { createFileRoute, redirect, useRouter } from '@tanstack/react-router';
 import { createServerFn } from '@tanstack/react-start';
 import { useState } from 'react';
 import { z } from 'zod';
@@ -17,6 +17,7 @@ import { Label } from '#/components/ui/label';
 import { ERROR_CODES, type ErrorCode } from '#/i18n/error-codes';
 import { translateError } from '#/i18n/errors';
 import { m } from '#/paraglide/messages.js';
+import { getSessionServerFn } from '#/server/session';
 
 const loginInput = z.object({
   email: z.string().email(),
@@ -24,31 +25,42 @@ const loginInput = z.object({
 });
 
 type LoginResult =
-  | { ok: true; email: string }
+  | { ok: true }
   | { ok: false; code: ErrorCode };
 
+// TODO: replace with real Cognito sign-in. Any password ≥ 4 chars currently
+// succeeds and writes an unsigned session cookie.
 const submitLogin = createServerFn({ method: 'POST' })
   .inputValidator((raw: unknown) => loginInput.parse(raw))
   .handler(async ({ data }): Promise<LoginResult> => {
     if (data.password.length < 4) {
       return { ok: false, code: ERROR_CODES.loginInvalidCredentials };
     }
-    return { ok: true, email: data.email };
+    const { writeSession } = await import('#/server/session.server');
+    writeSession({ email: data.email });
+    return { ok: true };
   });
 
 export const Route = createFileRoute('/login')({
+  beforeLoad: async () => {
+    const session = await getSessionServerFn();
+    if (session) {
+      throw redirect({ to: '/dashboard' });
+    }
+  },
   component: LoginPage,
 });
 
 function LoginPage() {
   const router = useRouter();
-  const [result, setResult] = useState<LoginResult | null>(null);
+  const [error, setError] = useState<ErrorCode | null>(null);
   const [pending, setPending] = useState(false);
 
   async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const formData = new FormData(event.currentTarget);
     setPending(true);
+    setError(null);
     try {
       const res = await submitLogin({
         data: {
@@ -56,9 +68,11 @@ function LoginPage() {
           password: String(formData.get('password') ?? ''),
         },
       });
-      setResult(res);
       if (res.ok) {
+        await router.navigate({ to: '/dashboard' });
         router.invalidate();
+      } else {
+        setError(res.code);
       }
     } finally {
       setPending(false);
@@ -103,18 +117,12 @@ function LoginPage() {
               {pending ? m.login_submit_pending() : m.login_submit()}
             </Button>
 
-            {result && (
+            {error && (
               <p
-                role="status"
-                className={
-                  result.ok
-                    ? 'rounded-md bg-emerald-50 px-3 py-2 text-sm text-emerald-700'
-                    : 'rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive'
-                }
+                role="alert"
+                className="rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive"
               >
-                {result.ok
-                  ? m.login_success({ email: result.email })
-                  : translateError(result.code)}
+                {translateError(error)}
               </p>
             )}
           </form>
