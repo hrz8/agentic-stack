@@ -6,6 +6,7 @@
   },
   "scripts": {
     "build": "tsc",
+    "clean": "node scripts/clean.mjs",
     "watch": "tsc -w",
     "test": "vitest run",
     "test:watch": "vitest",

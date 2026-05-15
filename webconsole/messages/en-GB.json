@@ -1,0 +1,39 @@
+{
+  "$schema": "https://inlang.com/schema/inlang-message-format",
+
+  "app_brand": "TWAI Webconsole",
+
+  "nav_index": "Index",
+  "nav_home": "Home",
+  "nav_playground": "Playground",
+  "nav_dashboard": "Dashboard",
+  "nav_about_us": "About Us",
+  "nav_login": "Login",
+
+  "not_found_code": "404",
+  "not_found_title": "Page not found",
+  "not_found_description": "The page you are looking for does not exist or has been moved.",
+  "not_found_back_to_index": "Back to index",
+
+  "home_welcome_title": "Welcome to TWAI Webconsole",
+  "home_welcome_description": "This is the home page. Use the navigation above to explore the webconsole, or jump straight into the SSR demo.",
+  "home_cta_playground": "Try the SSR playground",
+
+  "about_us_title": "About Us",
+  "about_us_description": "TWAI Webconsole is the management surface for AI-powered applications.",
+  "about_us_stack_note": "Built with TanStack Start, React 19, Tailwind CSS, and shadcn/ui.",
+
+  "login_title": "Login",
+  "login_description": "Sign in to the TWAI Webconsole.",
+  "login_email_label": "Email",
+  "login_password_label": "Password",
+  "login_submit": "Sign in",
+  "login_submit_pending": "Signing in…",
+  "login_error_invalid_credentials": "Invalid credentials",
+
+  "dashboard_title": "Dashboard",
+  "dashboard_description": "Signed in as {email}.",
+  "dashboard_placeholder_note": "Tenant and Agent management will appear here.",
+  "dashboard_sign_out": "Sign out",
+  "dashboard_sign_out_pending": "Signing out…"
+}

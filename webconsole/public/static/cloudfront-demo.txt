@@ -1,0 +1,18 @@
+This file is a fixed-name static asset served from webconsole/public/static/.
+
+When CloudFront is in front of the Lambda, the planned behavior config is:
+  /assets/* → CachingOptimized   (Vite/Nitro hashed bundles, cache forever)
+  /static/* → CachingOptimized   (this file: stable URL, cache + invalidate)
+  default   → CachingDisabled    (HTML, SSR, server functions)
+
+How to verify CloudFront is serving from the edge:
+
+  curl -I https://<cloudfront-host>/static/cloudfront-demo.txt
+  # First request:  x-cache: Miss from cloudfront
+  # Second request: x-cache: Hit from cloudfront
+
+How to invalidate after editing this file:
+
+  aws cloudfront create-invalidation \
+    --distribution-id <id> \
+    --paths "/static/cloudfront-demo.txt"

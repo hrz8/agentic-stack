@@ -24,3 +24,17 @@ export const Stages = {
 } as const;
 
 export type Stage = typeof Stages[keyof typeof Stages];
+
+export const WEBCONSOLE_ORIGINS: Record<Stage, {
+  lambda: string;
+  additionalPoolOrigins: string[];
+}> = {
+  Dev: {
+    lambda: 'https://ds6tz6l1dkleg.cloudfront.net',
+    additionalPoolOrigins: ['http://localhost:3009'],
+  },
+  Prod: {
+    lambda: 'https://webconsole-prod.example.com',
+    additionalPoolOrigins: [],
+  },
+};

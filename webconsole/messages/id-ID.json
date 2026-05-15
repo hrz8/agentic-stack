@@ -1,0 +1,39 @@
+{
+  "$schema": "https://inlang.com/schema/inlang-message-format",
+
+  "app_brand": "TWAI Webconsole",
+
+  "nav_index": "Indeks",
+  "nav_home": "Beranda",
+  "nav_playground": "Playground",
+  "nav_dashboard": "Dasbor",
+  "nav_about_us": "Tentang Kami",
+  "nav_login": "Masuk",
+
+  "not_found_code": "404",
+  "not_found_title": "Halaman tidak ditemukan",
+  "not_found_description": "Halaman yang Anda cari tidak ada atau telah dipindahkan.",
+  "not_found_back_to_index": "Kembali ke beranda",
+
+  "home_welcome_title": "Selamat datang di TWAI Webconsole",
+  "home_welcome_description": "Ini adalah halaman beranda. Gunakan navigasi di atas untuk menjelajahi webconsole, atau langsung menuju demo SSR.",
+  "home_cta_playground": "Coba playground SSR",
+
+  "about_us_title": "Tentang Kami",
+  "about_us_description": "TWAI Webconsole adalah antarmuka pengelolaan untuk aplikasi AI.",
+  "about_us_stack_note": "Dibangun dengan TanStack Start, React 19, Tailwind CSS, dan shadcn/ui.",
+
+  "login_title": "Masuk",
+  "login_description": "Masuk ke TWAI Webconsole.",
+  "login_email_label": "Email",
+  "login_password_label": "Kata sandi",
+  "login_submit": "Masuk",
+  "login_submit_pending": "Sedang masuk…",
+  "login_error_invalid_credentials": "Kredensial tidak valid",
+
+  "dashboard_title": "Dasbor",
+  "dashboard_description": "Masuk sebagai {email}.",
+  "dashboard_placeholder_note": "Pengelolaan Tenant dan Agent akan muncul di sini.",
+  "dashboard_sign_out": "Keluar",
+  "dashboard_sign_out_pending": "Sedang keluar…"
+}

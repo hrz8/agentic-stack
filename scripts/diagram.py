@@ -33,11 +33,16 @@ with Diagram(
     direction="LR",
     graph_attr=graph_attr,
 ):
-    user = User("User")
+    end_user = User("End User\n(chat)")
+    operator = User("Operator\n(webconsole)")
 
-    with Cluster("Edge"):
+    with Cluster("Chat Edge"):
         cf = CloudFront("CloudFront")
         spa = S3("SPA Bundle")
+
+    with Cluster("Webconsole Edge"):
+        wc_cf = CloudFront("CloudFront\n(OAC)")
+        wc_edge = Lambda("BodyHash\nLambda@Edge")
 
     with Cluster("Auth"):
         cognito = Cognito("Cognito\n(User + Identity Pool)")
@@ -45,6 +50,12 @@ with Diagram(
     with Cluster("Application"):
         chat = Lambda("Chat Lambda\n(Function URL)")
         threads = Dynamodb("Thread Table")
+
+    # Webconsole — TanStack Start SSR. Tenant-agnostic chat path stays separate:
+    # only this lambda touches the webconsole tables (see project memory).
+    with Cluster("Webconsole"):
+        wc_fn = Lambda("Webconsole Lambda\n(TanStack Start SSR,\nFunction URL — IAM)")
+        wc_db = Dynamodb("Webconsole Tables\n(DynamoDB today,\nPostgres planned)")
 
     llm = Bedrock("Claude Sonnet 4")
 
@@ -75,7 +86,7 @@ with Diagram(
         mabdsp = InternetAlt1("MAB DSP")
 
     # SPA delivery (browser loads static assets via CloudFront).
-    user >> cf >> spa
+    end_user >> cf >> spa
 
     # Chat path (browser POSTs to Lambda Function URL directly; CORS-allowed).
     spa >> Edge(label="POST /chat") >> chat
@@ -83,6 +94,15 @@ with Diagram(
     chat >> threads
     chat >> Edge(label="InvokeAgentRuntime") >> demo_runtime
     chat >> Edge(label="InvokeAgentRuntime") >> mab_runtime
+
+    # Webconsole path: CloudFront → Function URL (OAC SigV4). The body-hash
+    # Lambda@Edge runs on viewer-request to add x-amz-content-sha256 so
+    # SigV4 verification succeeds for browser POSTs.
+    operator >> wc_cf
+    wc_cf >> Edge(style="dashed", label="viewer request") >> wc_edge
+    wc_cf >> Edge(label="OAC SigV4") >> wc_fn
+    wc_fn >> Edge(style="dashed", label="OIDC / JWT verify") >> cognito
+    wc_fn >> Edge(label="repository") >> wc_db
 
     # demo/weather agent fan-out.
     demo_runtime >> llm

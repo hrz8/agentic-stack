@@ -1,14 +1,15 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { Outlet, createRootRoute } from '@tanstack/react-router';
-import { CopilotKitProvider, CopilotPopup, CopilotChatConfigurationProvider, useConfigureSuggestions } from '@copilotkit/react-core/v2';
 import '@copilotkit/react-ui/v2/styles.css';
+
+import { CopilotChatConfigurationProvider, CopilotKitProvider, CopilotPopup, useConfigureSuggestions } from '@copilotkit/react-core/v2';
+import { createRootRoute,Outlet } from '@tanstack/react-router';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { ChatToolRenderers } from '../components/ChatToolRenderers';
 import Footer from '../components/Footer';
 import Header from '../components/Header';
 import { ThreadDebugBar } from '../components/ThreadDebugBar';
-import type { AgentDefinition } from '../lib/agents';
 import { useThread } from '../hooks/useThread';
+import type { AgentDefinition } from '../lib/agents';
 
 export const Route = createRootRoute({
   component: RootComponent,

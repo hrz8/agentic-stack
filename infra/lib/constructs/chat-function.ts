@@ -1,6 +1,6 @@
 import type { Stage } from '../config.js';
 import type { TenantConfig } from '../types/tenant.js';
-import type { CognitoAuth } from './cognito.js';
+import type { ChatUserPool } from './chat-user-pool.js';
 import type { ThreadTable } from './thread-table.js';
 
 import { CfnOutput, Duration, Fn, Stack } from 'aws-cdk-lib';
@@ -15,15 +15,12 @@ const LWA_LAYER_VERSION = 27;
 export type ChatFunctionProps = {
   stage: Stage;
   tenants: TenantConfig[];
-  cognitoAuth: CognitoAuth;
+  cognitoAuth: ChatUserPool;
   threadTable: ThreadTable;
   enableFunctionUrl?: boolean;
   additionalAllowedOrigins?: string[];
 };
 
-// 'demo' + 'weather' -> 'DEMO_WEATHER'. Used as the env var prefix the backend
-// reads (`DEMO_WEATHER_AGENT_ARN`); the backend builds the SigV4 endpoint from
-// the ARN at runtime, so no AGENT_URL env is wired here.
 function envPrefix(tenantSlug: string, agentSlug: string): string {
   return `${tenantSlug}_${agentSlug}`.toUpperCase().replace(/[^A-Z0-9_]/g, '_');
 }
