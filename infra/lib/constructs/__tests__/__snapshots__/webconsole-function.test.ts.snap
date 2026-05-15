@@ -129,7 +129,7 @@ exports[`webconsoleFunction — synthesised template > matches the locked snapsh
         ],
         "Code": {
           "S3Bucket": "cdk-hnb659fds-assets-000000000000-us-east-1",
-          "S3Key": "c37b866de3a8859eae14d45273030064b8f17dc69d239f414205d36659c084c2.zip",
+          "S3Key": "36810f7aa7eea01622221eb4f43afc7c616a8aace3a5282bc3d81970c1bb7772.zip",
         },
         "Environment": {
           "Variables": {
@@ -163,6 +163,7 @@ exports[`webconsoleFunction — synthesised template > matches the locked snapsh
             },
             "NODE_ENV": "production",
             "NODE_OPTIONS": "--enable-source-maps",
+            "SESSION_COOKIE_SECRET": "test-session-secret",
           },
         },
         "FunctionName": "twai-webconsole-dev",
@@ -1022,7 +1023,7 @@ exports[`webconsoleFunction — synthesised template > matches the locked snapsh
         ],
         "Code": {
           "S3Bucket": "cdk-hnb659fds-assets-000000000000-us-east-1",
-          "S3Key": "c37b866de3a8859eae14d45273030064b8f17dc69d239f414205d36659c084c2.zip",
+          "S3Key": "36810f7aa7eea01622221eb4f43afc7c616a8aace3a5282bc3d81970c1bb7772.zip",
         },
         "Environment": {
           "Variables": {
@@ -1056,6 +1057,7 @@ exports[`webconsoleFunction — synthesised template > matches the locked snapsh
             },
             "NODE_ENV": "production",
             "NODE_OPTIONS": "--enable-source-maps",
+            "SESSION_COOKIE_SECRET": "test-session-secret",
           },
         },
         "FunctionName": "twai-webconsole-prod",
