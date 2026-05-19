@@ -82,7 +82,7 @@ Prerequisites: Node 24 (`nvm use 24`), Docker (for agent image builds), AWS cred
 # run (4 terminals)
 ( cd agent    && npm run dev:weatherAgent )      # :8080
 ( cd agent    && npm run dev:mabbookingAgent )   # :8081
-( cd backend  && npm run dev )                   # :3000  — SQLite-backed threads in backend/.data/
+( cd backend  && npm run dev )                   # :3400  — SQLite-backed threads in backend/.data/
 ( cd frontend && npm run dev )                   # :3000  — open this
 ```
 

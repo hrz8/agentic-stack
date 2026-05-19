@@ -1,6 +1,7 @@
 import js from '@eslint/js';
 import stylistic from '@stylistic/eslint-plugin';
 import { defineConfig, globalIgnores } from 'eslint/config';
+import reactHooks from 'eslint-plugin-react-hooks';
 import simpleImportSort from 'eslint-plugin-simple-import-sort';
 import tseslint from 'typescript-eslint';
 
@@ -17,6 +18,7 @@ export default defineConfig([
     plugins: {
       '@stylistic': stylistic,
       'simple-import-sort': simpleImportSort,
+      'react-hooks': reactHooks,
     },
     extends: [
       js.configs.recommended,
@@ -26,6 +28,8 @@ export default defineConfig([
       'curly': ['error', 'all'],
       'no-new': 'off',
       'no-console': ['error', { allow: ['info', 'warn', 'error'] }],
+      'react-hooks/rules-of-hooks': 'error',
+      'react-hooks/exhaustive-deps': 'error',
       '@stylistic/brace-style': ['error', '1tbs', { allowSingleLine: true }],
       '@stylistic/semi': ['error', 'always'],
       '@stylistic/indent': ['error', 2],

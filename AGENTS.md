@@ -6,7 +6,7 @@ TWAI platform:
 | Project       | Role                                                                  | Default port |
 |---------------|-----------------------------------------------------------------------|--------------|
 | `frontend/`   | React 19 SPA — the end-user chat surface (CopilotKit + TanStack).     | `3000`       |
-| `backend/`    | Express CopilotKit Runtime — proxies the SPA to AgentCore.            | `3000` (LWA) |
+| `backend/`    | Express CopilotKit Runtime — proxies the SPA to AgentCore.            | `3400` (LWA: `3000`) |
 | `agent/`      | Strands Agents (weather, mab-booking, …) deployed to AgentCore.       | `8080–`      |
 | `webconsole/` | TanStack Start app — Operator surface for Tenant + Agent management.  | `3009`       |
 | `infra/`      | CDK (TypeScript). Provisions every AWS resource the above consume.    | —            |

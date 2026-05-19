@@ -1,5 +1,4 @@
-import { createFileRoute, useRouter } from '@tanstack/react-router';
-import { createServerFn } from '@tanstack/react-start';
+import { createFileRoute } from '@tanstack/react-router';
 import { useState } from 'react';
 
 import { Button } from '#/components/ui/button';
@@ -12,29 +11,17 @@ import {
 } from '#/components/ui/card';
 import { m } from '#/paraglide/messages.js';
 
-const signOut = createServerFn({ method: 'POST' }).handler(async () => {
-  const { clearSessionCookie } = await import('#/server/session.server');
-  clearSessionCookie();
-});
-
 export const Route = createFileRoute('/_authed/dashboard')({
   component: DashboardPage,
 });
 
 function DashboardPage() {
   const { session } = Route.useRouteContext();
-  const router = useRouter();
   const [pending, setPending] = useState(false);
 
-  async function onSignOut() {
+  function onSignOut() {
     setPending(true);
-    try {
-      await signOut();
-      await router.navigate({ to: '/login' });
-      router.invalidate();
-    } finally {
-      setPending(false);
-    }
+    window.location.assign('/logout');
   }
 
   return (

@@ -35,3 +35,8 @@ skills:
     repo: "vercel-labs/agent-skills"
     path: "skills/react-best-practices"
     branch: "main"
+  - scope: "anthropic"
+    name: "frontend-design"
+    repo: "anthropics/skills"
+    path: "skills/frontend-design"
+    branch: "main"

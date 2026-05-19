@@ -91,9 +91,13 @@ export class WebconsoleFunction extends Construct {
   }
 
   bindUserPool(pool: WebconsoleUserPool, callbackUrl: string, logoutUrl: string): void {
+    const region = Stack.of(this).region;
     this.fn.addEnvironment('COGNITO_USER_POOL_ID', pool.userPool.userPoolId);
     this.fn.addEnvironment('COGNITO_USER_POOL_CLIENT_ID', pool.userPoolClient.userPoolClientId);
-    this.fn.addEnvironment('COGNITO_USER_POOL_DOMAIN', pool.userPoolDomain.domainName);
+    this.fn.addEnvironment(
+      'COGNITO_USER_POOL_DOMAIN',
+      `${pool.userPoolDomain.domainName}.auth.${region}.amazoncognito.com`,
+    );
     this.fn.addEnvironment('COGNITO_CALLBACK_URL', callbackUrl);
     this.fn.addEnvironment('COGNITO_LOGOUT_URL', logoutUrl);
 

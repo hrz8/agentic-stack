@@ -7,7 +7,7 @@ import { createRunner } from './shared/runners/factory.js';
 
 async function main() {
   const app = createApp(await createRunner());
-  const port = Number(process.env.AWS_LWA_PORT ?? 3000);
+  const port = Number(process.env.AWS_LWA_PORT ?? 3000); // 3000 is default LWA (aws lambda web adapter)
   app.listen(port, () => {
     console.info(`🚀 lambda HTTP server listening on ${port}`);
   });

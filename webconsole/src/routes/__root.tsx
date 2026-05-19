@@ -4,15 +4,16 @@ import {
   Link,
   Outlet,
   Scripts,
+  useRouterState,
 } from '@tanstack/react-router';
 import type { ReactNode } from 'react';
 
+import { Navbar } from '#/components/shared/Navbar';
 import { Button } from '#/components/ui/button';
-import { directionFor, type Locale } from '#/i18n/locale';
 import { m } from '#/paraglide/messages.js';
 import { getLocale } from '#/paraglide/runtime.js';
+import { directionFor, type Locale } from '#/shared/i18n/locale';
 
-import { Navbar } from '../components/Navbar';
 import appCss from '../styles/app.css?url';
 
 interface RootContext {
@@ -39,6 +40,18 @@ export const Route = createRootRouteWithContext<RootContext>()({
 });
 
 function RootComponent() {
+  const isFullBleed = useRouterState({
+    select: (s) => s.matches.some((m) => m.staticData?.layout === 'full-bleed'),
+  });
+
+  if (isFullBleed) {
+    return (
+      <RootDocument>
+        <Outlet />
+      </RootDocument>
+    );
+  }
+
   return (
     <RootDocument>
       <Navbar />

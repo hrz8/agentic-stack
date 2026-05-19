@@ -9,17 +9,38 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as SignInRouteImport } from './routes/sign-in'
 import { Route as PlaygroundRouteImport } from './routes/playground'
+import { Route as LogoutRouteImport } from './routes/logout'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as HomeRouteImport } from './routes/home'
 import { Route as AboutUsRouteImport } from './routes/about-us'
 import { Route as AuthedRouteImport } from './routes/_authed'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as SignInIndexRouteImport } from './routes/sign-in/index'
+import { Route as SignInCallbackRouteImport } from './routes/sign-in/callback'
+import { Route as AuthCallbackRouteImport } from './routes/auth/callback'
 import { Route as AuthedDashboardRouteImport } from './routes/_authed/dashboard'
+import { Route as AuthedConsoleRouteImport } from './routes/_authed/console'
+import { Route as AuthedConsoleIndexRouteImport } from './routes/_authed/console/index'
+import { Route as AuthedConsoleAuditRouteImport } from './routes/_authed/console/audit'
+import { Route as AuthedConsoleTenantSlugRouteImport } from './routes/_authed/console/$tenantSlug'
+import { Route as AuthedConsoleTenantSlugIndexRouteImport } from './routes/_authed/console/$tenantSlug.index'
+import { Route as AuthedConsoleTenantSlugAgentSlugRouteImport } from './routes/_authed/console/$tenantSlug.$agentSlug'
 
+const SignInRoute = SignInRouteImport.update({
+  id: '/sign-in',
+  path: '/sign-in',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PlaygroundRoute = PlaygroundRouteImport.update({
   id: '/playground',
   path: '/playground',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LogoutRoute = LogoutRouteImport.update({
+  id: '/logout',
+  path: '/logout',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LoginRoute = LoginRouteImport.update({
@@ -46,27 +67,93 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SignInIndexRoute = SignInIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => SignInRoute,
+} as any)
+const SignInCallbackRoute = SignInCallbackRouteImport.update({
+  id: '/callback',
+  path: '/callback',
+  getParentRoute: () => SignInRoute,
+} as any)
+const AuthCallbackRoute = AuthCallbackRouteImport.update({
+  id: '/auth/callback',
+  path: '/auth/callback',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthedDashboardRoute = AuthedDashboardRouteImport.update({
   id: '/dashboard',
   path: '/dashboard',
   getParentRoute: () => AuthedRoute,
 } as any)
+const AuthedConsoleRoute = AuthedConsoleRouteImport.update({
+  id: '/console',
+  path: '/console',
+  getParentRoute: () => AuthedRoute,
+} as any)
+const AuthedConsoleIndexRoute = AuthedConsoleIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AuthedConsoleRoute,
+} as any)
+const AuthedConsoleAuditRoute = AuthedConsoleAuditRouteImport.update({
+  id: '/audit',
+  path: '/audit',
+  getParentRoute: () => AuthedConsoleRoute,
+} as any)
+const AuthedConsoleTenantSlugRoute = AuthedConsoleTenantSlugRouteImport.update({
+  id: '/$tenantSlug',
+  path: '/$tenantSlug',
+  getParentRoute: () => AuthedConsoleRoute,
+} as any)
+const AuthedConsoleTenantSlugIndexRoute =
+  AuthedConsoleTenantSlugIndexRouteImport.update({
+    id: '/',
+    path: '/',
+    getParentRoute: () => AuthedConsoleTenantSlugRoute,
+  } as any)
+const AuthedConsoleTenantSlugAgentSlugRoute =
+  AuthedConsoleTenantSlugAgentSlugRouteImport.update({
+    id: '/$agentSlug',
+    path: '/$agentSlug',
+    getParentRoute: () => AuthedConsoleTenantSlugRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/about-us': typeof AboutUsRoute
   '/home': typeof HomeRoute
   '/login': typeof LoginRoute
+  '/logout': typeof LogoutRoute
   '/playground': typeof PlaygroundRoute
+  '/sign-in': typeof SignInRouteWithChildren
+  '/console': typeof AuthedConsoleRouteWithChildren
   '/dashboard': typeof AuthedDashboardRoute
+  '/auth/callback': typeof AuthCallbackRoute
+  '/sign-in/callback': typeof SignInCallbackRoute
+  '/sign-in/': typeof SignInIndexRoute
+  '/console/$tenantSlug': typeof AuthedConsoleTenantSlugRouteWithChildren
+  '/console/audit': typeof AuthedConsoleAuditRoute
+  '/console/': typeof AuthedConsoleIndexRoute
+  '/console/$tenantSlug/$agentSlug': typeof AuthedConsoleTenantSlugAgentSlugRoute
+  '/console/$tenantSlug/': typeof AuthedConsoleTenantSlugIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/about-us': typeof AboutUsRoute
   '/home': typeof HomeRoute
   '/login': typeof LoginRoute
+  '/logout': typeof LogoutRoute
   '/playground': typeof PlaygroundRoute
   '/dashboard': typeof AuthedDashboardRoute
+  '/auth/callback': typeof AuthCallbackRoute
+  '/sign-in/callback': typeof SignInCallbackRoute
+  '/sign-in': typeof SignInIndexRoute
+  '/console/audit': typeof AuthedConsoleAuditRoute
+  '/console': typeof AuthedConsoleIndexRoute
+  '/console/$tenantSlug/$agentSlug': typeof AuthedConsoleTenantSlugAgentSlugRoute
+  '/console/$tenantSlug': typeof AuthedConsoleTenantSlugIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -75,8 +162,19 @@ export interface FileRoutesById {
   '/about-us': typeof AboutUsRoute
   '/home': typeof HomeRoute
   '/login': typeof LoginRoute
+  '/logout': typeof LogoutRoute
   '/playground': typeof PlaygroundRoute
+  '/sign-in': typeof SignInRouteWithChildren
+  '/_authed/console': typeof AuthedConsoleRouteWithChildren
   '/_authed/dashboard': typeof AuthedDashboardRoute
+  '/auth/callback': typeof AuthCallbackRoute
+  '/sign-in/callback': typeof SignInCallbackRoute
+  '/sign-in/': typeof SignInIndexRoute
+  '/_authed/console/$tenantSlug': typeof AuthedConsoleTenantSlugRouteWithChildren
+  '/_authed/console/audit': typeof AuthedConsoleAuditRoute
+  '/_authed/console/': typeof AuthedConsoleIndexRoute
+  '/_authed/console/$tenantSlug/$agentSlug': typeof AuthedConsoleTenantSlugAgentSlugRoute
+  '/_authed/console/$tenantSlug/': typeof AuthedConsoleTenantSlugIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -85,10 +183,35 @@ export interface FileRouteTypes {
     | '/about-us'
     | '/home'
     | '/login'
+    | '/logout'
+    | '/playground'
+    | '/sign-in'
+    | '/console'
+    | '/dashboard'
+    | '/auth/callback'
+    | '/sign-in/callback'
+    | '/sign-in/'
+    | '/console/$tenantSlug'
+    | '/console/audit'
+    | '/console/'
+    | '/console/$tenantSlug/$agentSlug'
+    | '/console/$tenantSlug/'
+  fileRoutesByTo: FileRoutesByTo
+  to:
+    | '/'
+    | '/about-us'
+    | '/home'
+    | '/login'
+    | '/logout'
     | '/playground'
     | '/dashboard'
-  fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/about-us' | '/home' | '/login' | '/playground' | '/dashboard'
+    | '/auth/callback'
+    | '/sign-in/callback'
+    | '/sign-in'
+    | '/console/audit'
+    | '/console'
+    | '/console/$tenantSlug/$agentSlug'
+    | '/console/$tenantSlug'
   id:
     | '__root__'
     | '/'
@@ -96,8 +219,19 @@ export interface FileRouteTypes {
     | '/about-us'
     | '/home'
     | '/login'
+    | '/logout'
     | '/playground'
+    | '/sign-in'
+    | '/_authed/console'
     | '/_authed/dashboard'
+    | '/auth/callback'
+    | '/sign-in/callback'
+    | '/sign-in/'
+    | '/_authed/console/$tenantSlug'
+    | '/_authed/console/audit'
+    | '/_authed/console/'
+    | '/_authed/console/$tenantSlug/$agentSlug'
+    | '/_authed/console/$tenantSlug/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -106,16 +240,33 @@ export interface RootRouteChildren {
   AboutUsRoute: typeof AboutUsRoute
   HomeRoute: typeof HomeRoute
   LoginRoute: typeof LoginRoute
+  LogoutRoute: typeof LogoutRoute
   PlaygroundRoute: typeof PlaygroundRoute
+  SignInRoute: typeof SignInRouteWithChildren
+  AuthCallbackRoute: typeof AuthCallbackRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/sign-in': {
+      id: '/sign-in'
+      path: '/sign-in'
+      fullPath: '/sign-in'
+      preLoaderRoute: typeof SignInRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/playground': {
       id: '/playground'
       path: '/playground'
       fullPath: '/playground'
       preLoaderRoute: typeof PlaygroundRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/logout': {
+      id: '/logout'
+      path: '/logout'
+      fullPath: '/logout'
+      preLoaderRoute: typeof LogoutRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/login': {
@@ -153,6 +304,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/sign-in/': {
+      id: '/sign-in/'
+      path: '/'
+      fullPath: '/sign-in/'
+      preLoaderRoute: typeof SignInIndexRouteImport
+      parentRoute: typeof SignInRoute
+    }
+    '/sign-in/callback': {
+      id: '/sign-in/callback'
+      path: '/callback'
+      fullPath: '/sign-in/callback'
+      preLoaderRoute: typeof SignInCallbackRouteImport
+      parentRoute: typeof SignInRoute
+    }
+    '/auth/callback': {
+      id: '/auth/callback'
+      path: '/auth/callback'
+      fullPath: '/auth/callback'
+      preLoaderRoute: typeof AuthCallbackRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_authed/dashboard': {
       id: '/_authed/dashboard'
       path: '/dashboard'
@@ -160,19 +332,109 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthedDashboardRouteImport
       parentRoute: typeof AuthedRoute
     }
+    '/_authed/console': {
+      id: '/_authed/console'
+      path: '/console'
+      fullPath: '/console'
+      preLoaderRoute: typeof AuthedConsoleRouteImport
+      parentRoute: typeof AuthedRoute
+    }
+    '/_authed/console/': {
+      id: '/_authed/console/'
+      path: '/'
+      fullPath: '/console/'
+      preLoaderRoute: typeof AuthedConsoleIndexRouteImport
+      parentRoute: typeof AuthedConsoleRoute
+    }
+    '/_authed/console/audit': {
+      id: '/_authed/console/audit'
+      path: '/audit'
+      fullPath: '/console/audit'
+      preLoaderRoute: typeof AuthedConsoleAuditRouteImport
+      parentRoute: typeof AuthedConsoleRoute
+    }
+    '/_authed/console/$tenantSlug': {
+      id: '/_authed/console/$tenantSlug'
+      path: '/$tenantSlug'
+      fullPath: '/console/$tenantSlug'
+      preLoaderRoute: typeof AuthedConsoleTenantSlugRouteImport
+      parentRoute: typeof AuthedConsoleRoute
+    }
+    '/_authed/console/$tenantSlug/': {
+      id: '/_authed/console/$tenantSlug/'
+      path: '/'
+      fullPath: '/console/$tenantSlug/'
+      preLoaderRoute: typeof AuthedConsoleTenantSlugIndexRouteImport
+      parentRoute: typeof AuthedConsoleTenantSlugRoute
+    }
+    '/_authed/console/$tenantSlug/$agentSlug': {
+      id: '/_authed/console/$tenantSlug/$agentSlug'
+      path: '/$agentSlug'
+      fullPath: '/console/$tenantSlug/$agentSlug'
+      preLoaderRoute: typeof AuthedConsoleTenantSlugAgentSlugRouteImport
+      parentRoute: typeof AuthedConsoleTenantSlugRoute
+    }
   }
 }
 
+interface AuthedConsoleTenantSlugRouteChildren {
+  AuthedConsoleTenantSlugAgentSlugRoute: typeof AuthedConsoleTenantSlugAgentSlugRoute
+  AuthedConsoleTenantSlugIndexRoute: typeof AuthedConsoleTenantSlugIndexRoute
+}
+
+const AuthedConsoleTenantSlugRouteChildren: AuthedConsoleTenantSlugRouteChildren =
+  {
+    AuthedConsoleTenantSlugAgentSlugRoute:
+      AuthedConsoleTenantSlugAgentSlugRoute,
+    AuthedConsoleTenantSlugIndexRoute: AuthedConsoleTenantSlugIndexRoute,
+  }
+
+const AuthedConsoleTenantSlugRouteWithChildren =
+  AuthedConsoleTenantSlugRoute._addFileChildren(
+    AuthedConsoleTenantSlugRouteChildren,
+  )
+
+interface AuthedConsoleRouteChildren {
+  AuthedConsoleTenantSlugRoute: typeof AuthedConsoleTenantSlugRouteWithChildren
+  AuthedConsoleAuditRoute: typeof AuthedConsoleAuditRoute
+  AuthedConsoleIndexRoute: typeof AuthedConsoleIndexRoute
+}
+
+const AuthedConsoleRouteChildren: AuthedConsoleRouteChildren = {
+  AuthedConsoleTenantSlugRoute: AuthedConsoleTenantSlugRouteWithChildren,
+  AuthedConsoleAuditRoute: AuthedConsoleAuditRoute,
+  AuthedConsoleIndexRoute: AuthedConsoleIndexRoute,
+}
+
+const AuthedConsoleRouteWithChildren = AuthedConsoleRoute._addFileChildren(
+  AuthedConsoleRouteChildren,
+)
+
 interface AuthedRouteChildren {
+  AuthedConsoleRoute: typeof AuthedConsoleRouteWithChildren
   AuthedDashboardRoute: typeof AuthedDashboardRoute
 }
 
 const AuthedRouteChildren: AuthedRouteChildren = {
+  AuthedConsoleRoute: AuthedConsoleRouteWithChildren,
   AuthedDashboardRoute: AuthedDashboardRoute,
 }
 
 const AuthedRouteWithChildren =
   AuthedRoute._addFileChildren(AuthedRouteChildren)
+
+interface SignInRouteChildren {
+  SignInCallbackRoute: typeof SignInCallbackRoute
+  SignInIndexRoute: typeof SignInIndexRoute
+}
+
+const SignInRouteChildren: SignInRouteChildren = {
+  SignInCallbackRoute: SignInCallbackRoute,
+  SignInIndexRoute: SignInIndexRoute,
+}
+
+const SignInRouteWithChildren =
+  SignInRoute._addFileChildren(SignInRouteChildren)
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
@@ -180,7 +442,10 @@ const rootRouteChildren: RootRouteChildren = {
   AboutUsRoute: AboutUsRoute,
   HomeRoute: HomeRoute,
   LoginRoute: LoginRoute,
+  LogoutRoute: LogoutRoute,
   PlaygroundRoute: PlaygroundRoute,
+  SignInRoute: SignInRouteWithChildren,
+  AuthCallbackRoute: AuthCallbackRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

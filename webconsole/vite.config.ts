@@ -6,6 +6,8 @@ import { nitro } from 'nitro/vite';
 import { defineConfig } from 'vite';
 import viteTsConfigPaths from 'vite-tsconfig-paths';
 
+import { LOCALE_COOKIE } from './src/shared/i18n/constants';
+
 export default defineConfig(({ mode }) => ({
   plugins: [
     viteTsConfigPaths({ projects: ['./tsconfig.json'] }),
@@ -14,7 +16,7 @@ export default defineConfig(({ mode }) => ({
       outdir: './src/paraglide',
       outputStructure: 'message-modules',
       strategy: ['cookie', 'preferredLanguage', 'baseLocale'],
-      cookieName: 'webconsole_locale',
+      cookieName: LOCALE_COOKIE,
     }),
     tanstackStart(),
     nitro({

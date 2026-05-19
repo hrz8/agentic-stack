@@ -1,6 +1,6 @@
 import type { Stage } from '../config.js';
 
-import { CfnOutput, Duration, RemovalPolicy } from 'aws-cdk-lib';
+import { CfnOutput, Duration, RemovalPolicy, Stack } from 'aws-cdk-lib';
 import * as cognito from 'aws-cdk-lib/aws-cognito';
 import { Construct } from 'constructs';
 
@@ -95,7 +95,7 @@ export class WebconsoleUserPool extends Construct {
     });
 
     new CfnOutput(this, 'UserPoolDomain', {
-      value: this.userPoolDomain.domainName,
+      value: `${this.userPoolDomain.domainName}.auth.${Stack.of(this).region}.amazoncognito.com`,
       exportName: `${stage}-WebconsoleUserPoolDomain`,
     });
   }

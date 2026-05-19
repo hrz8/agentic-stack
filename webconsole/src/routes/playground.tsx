@@ -1,7 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router';
-import { createServerFn } from '@tanstack/react-start';
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { z } from 'zod';
+import { useCallback } from 'react';
 
 import { Button } from '#/components/ui/button';
 import {
@@ -11,91 +9,37 @@ import {
   CardHeader,
   CardTitle,
 } from '#/components/ui/card';
-import { getCounterRepository } from '#/server/db';
-import { PublicError } from '#/server/errors';
-import { safe } from '#/server/safe-handler';
+import { useDebouncedDeltaSync } from '#/hooks/use-debounced-delta-sync';
+import {
+  getCountServerFn,
+  updateCountServerFn,
+} from '#/server/playground/server-fns';
+import {
+  VITE_APP_NAME,
+  VITE_COMMIT_SHA,
+  VITE_STAGE,
+} from '#/shared/client-config';
 
-const COUNTER_ID = 'demo';
 const FLUSH_DELAY_MS = 400;
-
-const getCount = createServerFn({ method: 'GET' }).handler(
-  safe('playground.getCount', async () => {
-    return getCounterRepository().get(COUNTER_ID);
-  }),
-);
-
-const updateCount = createServerFn({ method: 'POST' })
-  .inputValidator((raw: unknown) => {
-    const parsed = z.object({ delta: z.number().int() }).safeParse(raw);
-    if (!parsed.success) {
-      throw new PublicError('Invalid input');
-    }
-    return parsed.data;
-  })
-  .handler(safe('playground.updateCount', async ({ data }) => {
-    return getCounterRepository().bump(COUNTER_ID, data.delta);
-  }));
 
 export const Route = createFileRoute('/playground')({
   component: PlaygroundPage,
-  loader: () => getCount(),
+  loader: () => getCountServerFn(),
 });
 
 function PlaygroundPage() {
   const initial = Route.useLoaderData();
-  // displayed = what the user sees; updates instantly on click.
-  const [displayed, setDisplayed] = useState(initial);
-  // displayedRef mirrors displayed for synchronous reads inside flush().
-  const displayedRef = useRef(initial);
-  // serverRef = last authoritative value confirmed by the server.
-  const serverRef = useRef(initial);
-  // inFlight prevents overlapping requests so responses can't arrive out of order.
-  const inFlight = useRef(false);
-  const flushTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const [syncing, setSyncing] = useState(false);
 
-  const flush = useCallback(async () => {
-    flushTimer.current = null;
-    if (inFlight.current) {return;}
-    const delta = displayedRef.current - serverRef.current;
-    if (delta === 0) {return;}
-    inFlight.current = true;
-    setSyncing(true);
-    try {
-      const next = await updateCount({ data: { delta } });
-      serverRef.current = next;
-      // If the user clicked during the in-flight window, displayedRef has
-      // advanced beyond `next`; schedule another flush to converge.
-      if (displayedRef.current !== next) {
-        scheduleFlush();
-      }
-    } catch (err) {
-      // Roll back the delta we tried to send. Any clicks made *during* the
-      // flight stay intact — they will be sent on the next flush.
-      displayedRef.current -= delta;
-      setDisplayed(displayedRef.current);
-      console.error('Counter sync failed', err);
-    } finally {
-      inFlight.current = false;
-      setSyncing(displayedRef.current !== serverRef.current);
-    }
-  }, []);
+  const sync = useCallback(
+    (delta: number) => updateCountServerFn({ data: { delta } }),
+    [],
+  );
 
-  const scheduleFlush = useCallback(() => {
-    if (flushTimer.current) {clearTimeout(flushTimer.current);}
-    flushTimer.current = setTimeout(flush, FLUSH_DELAY_MS);
-  }, [flush]);
-
-  useEffect(() => () => {
-    if (flushTimer.current) {clearTimeout(flushTimer.current);}
-  }, []);
-
-  function bump(delta: number) {
-    displayedRef.current += delta;
-    setDisplayed(displayedRef.current);
-    setSyncing(true);
-    scheduleFlush();
-  }
+  const { value: displayed, bump, syncing } = useDebouncedDeltaSync({
+    initial,
+    sync,
+    debounceMs: FLUSH_DELAY_MS,
+  });
 
   return (
     <div className="space-y-6">
@@ -131,6 +75,38 @@ function PlaygroundPage() {
               syncing…
             </span>
           </div>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-2xl">Client env (VITE_*)</CardTitle>
+          <CardDescription>
+            Vite inlines{' '}
+            <code className="rounded bg-muted px-1 py-0.5 text-xs">VITE_*</code>
+            {' '}values into the client bundle at{' '}
+            <code className="rounded bg-muted px-1 py-0.5 text-xs">npm run build</code>
+            . They&apos;re read here via{' '}
+            <code className="rounded bg-muted px-1 py-0.5 text-xs">
+              import.meta.env
+            </code>
+            {' '}through{' '}
+            <code className="rounded bg-muted px-1 py-0.5 text-xs">
+              src/shared/client-config.ts
+            </code>
+            . Setting them on the Lambda at runtime has no effect — change them
+            before the build instead.
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <dl className="grid grid-cols-[max-content_1fr] gap-x-6 gap-y-2 text-sm">
+            <dt className="font-mono text-muted-foreground">VITE_APP_NAME</dt>
+            <dd className="font-mono">{VITE_APP_NAME}</dd>
+            <dt className="font-mono text-muted-foreground">VITE_STAGE</dt>
+            <dd className="font-mono">{VITE_STAGE}</dd>
+            <dt className="font-mono text-muted-foreground">VITE_COMMIT_SHA</dt>
+            <dd className="font-mono">{VITE_COMMIT_SHA}</dd>
+          </dl>
         </CardContent>
       </Card>
 
