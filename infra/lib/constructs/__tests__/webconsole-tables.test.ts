@@ -31,10 +31,17 @@ describe('webconsoleTables — composition', () => {
     synth('Dev').resourceCountIs('AWS::DynamoDB::Table', 5);
   });
 
-  it('users table is keyed by userId', () => {
+  it('users table is keyed by userId and has the EmailIndex GSI', () => {
     synth('Dev').hasResourceProperties('AWS::DynamoDB::Table', {
       TableName: 'twai-dev-webconsole-users',
       KeySchema: [{ AttributeName: 'userId', KeyType: 'HASH' }],
+      GlobalSecondaryIndexes: Match.arrayWith([
+        Match.objectLike({
+          IndexName: 'EmailIndex',
+          KeySchema: [{ AttributeName: 'email', KeyType: 'HASH' }],
+          Projection: { ProjectionType: 'ALL' },
+        }),
+      ]),
     });
   });
 

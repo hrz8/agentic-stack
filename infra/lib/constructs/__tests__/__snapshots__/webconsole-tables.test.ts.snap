@@ -220,8 +220,26 @@ exports[`webconsoleTables — synthesised template > matches the locked snapshot
             "AttributeName": "userId",
             "AttributeType": "S",
           },
+          {
+            "AttributeName": "email",
+            "AttributeType": "S",
+          },
         ],
         "BillingMode": "PAY_PER_REQUEST",
+        "GlobalSecondaryIndexes": [
+          {
+            "IndexName": "EmailIndex",
+            "KeySchema": [
+              {
+                "AttributeName": "email",
+                "KeyType": "HASH",
+              },
+            ],
+            "Projection": {
+              "ProjectionType": "ALL",
+            },
+          },
+        ],
         "KeySchema": [
           {
             "AttributeName": "userId",
@@ -490,8 +508,26 @@ exports[`webconsoleTables — synthesised template > matches the locked snapshot
             "AttributeName": "userId",
             "AttributeType": "S",
           },
+          {
+            "AttributeName": "email",
+            "AttributeType": "S",
+          },
         ],
         "BillingMode": "PAY_PER_REQUEST",
+        "GlobalSecondaryIndexes": [
+          {
+            "IndexName": "EmailIndex",
+            "KeySchema": [
+              {
+                "AttributeName": "email",
+                "KeyType": "HASH",
+              },
+            ],
+            "Projection": {
+              "ProjectionType": "ALL",
+            },
+          },
+        ],
         "KeySchema": [
           {
             "AttributeName": "userId",

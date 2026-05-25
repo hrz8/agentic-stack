@@ -1,4 +1,4 @@
-import { getTenantsRepository } from '#/modules/tenants/registry';
+import { getTenantsService } from '#/modules/tenants/registry';
 
 import { InMemoryAuditRepository } from './in-memory-repository';
 import type { AuditRepository } from './repository';
@@ -19,11 +19,10 @@ export function getAuditService(): AuditService {
   if (auditServiceSingleton) {
     return auditServiceSingleton;
   }
-  auditServiceSingleton = new AuditService(getAuditRepository(), getTenantsRepository());
+  auditServiceSingleton = new AuditService(getAuditRepository(), getTenantsService());
   return auditServiceSingleton;
 }
 
-/** Test-only — swap singletons. */
 export function __setAuditRepository(repo: AuditRepository | undefined): void {
   auditRepoSingleton = repo;
   auditServiceSingleton = undefined;

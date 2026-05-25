@@ -14,6 +14,10 @@ const MESSAGES: Record<ErrorCode, () => string> = {
   [ERROR_CODE.OAUTH_STATE_MISMATCH]: () => m.error_TWWC_104(),
   [ERROR_CODE.OAUTH_TOKEN_INVALID]: () => m.error_TWWC_105(),
 
+  [ERROR_CODE.USER_NOT_FOUND]: () => m.error_TWWC_150(),
+  [ERROR_CODE.USER_EMAIL_TAKEN]: () => m.error_TWWC_151(),
+  [ERROR_CODE.USER_IDENTITY_LINKED]: () => m.error_TWWC_152(),
+
   [ERROR_CODE.TENANT_NOT_FOUND]: () => m.error_TWWC_201(),
   [ERROR_CODE.TENANT_DUPLICATE]: () => m.error_TWWC_202(),
   [ERROR_CODE.TENANT_LAST_ADMIN]: () => m.error_TWWC_203(),

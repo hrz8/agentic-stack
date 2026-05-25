@@ -1,20 +1,22 @@
 import { parseCookies } from 'oslo/cookie';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 
 import { SESSION_COOKIE } from '../constants';
 import type { ExternalIdentity } from '../external/provider';
-import { InMemoryUserIdentitiesRepository } from '../in-memory-repository';
 import { AuthService } from '../service';
+import type { OperatorTier } from '../types';
+import { makeStubRepos } from './repo-stubs';
 
-function makeResolver(opts?: { groupToTier?: (g: string[]) => 'superadmin' | 'member' }) {
-  const userIdentities = new InMemoryUserIdentitiesRepository();
+function makeResolver(opts?: { groupToTier?: (g: string[]) => OperatorTier }) {
+  const { users, userIdentities } = makeStubRepos();
   const resolver = new AuthService({
     cookieSecret: 'a'.repeat(64),
     secure: true,
+    users,
     userIdentities,
     groupToTier: opts?.groupToTier,
   });
-  return { resolver, userIdentities };
+  return { resolver, users, userIdentities };
 }
 
 function identity(overrides: Partial<ExternalIdentity> = {}): ExternalIdentity {
@@ -64,10 +66,12 @@ describe('AuthService', () => {
 
   it('returns null for JWTs signed with a different secret', async () => {
     const { resolver: a } = makeResolver();
+    const { users, userIdentities } = makeStubRepos();
     const b = new AuthService({
       cookieSecret: 'b'.repeat(64),
       secure: true,
-      userIdentities: new InMemoryUserIdentitiesRepository(),
+      users,
+      userIdentities,
     });
     const { cookie } = await a.createSessionFromIdentity(identity());
     const token = parseCookies(cookie).get(SESSION_COOKIE)!;
@@ -92,7 +96,6 @@ describe('AuthService', () => {
 
   it('reuses an existing user on second sign-in (federation)', async () => {
     const { resolver, userIdentities } = makeResolver();
-    const create = vi.spyOn(userIdentities, 'createUserAndIdentity');
 
     const first = await resolver.createSessionFromIdentity(identity());
     const second = await resolver.createSessionFromIdentity(identity());
@@ -100,7 +103,7 @@ describe('AuthService', () => {
     expect(first.session.userId).toBe(second.session.userId);
     expect(first.isNewUser).toBe(true);
     expect(second.isNewUser).toBe(false);
-    expect(create).toHaveBeenCalledTimes(1);
+    expect(userIdentities.linkExternalIdentityCreatingUser).toHaveBeenCalledTimes(1);
   });
 
   it('emits a HttpOnly Secure SameSite=Lax host-only cookie', async () => {

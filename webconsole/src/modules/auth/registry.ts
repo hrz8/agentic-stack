@@ -1,3 +1,4 @@
+import { getUsersRepository } from '#/modules/users/registry';
 import {
   AUTH_PROVIDER,
   COGNITO_CALLBACK_URL,
@@ -5,13 +6,17 @@ import {
   COGNITO_USER_POOL_CLIENT_ID,
   COGNITO_USER_POOL_DOMAIN,
   COGNITO_USER_POOL_ID,
+  DB_DIALECT,
+  DYNAMODB_USER_IDENTITIES_TABLE,
+  DYNAMODB_USERS_TABLE,
   NODE_ENV,
   SESSION_COOKIE_SECRET,
 } from '#/server/_lib/config';
 
+import { DynamoUserIdentitiesRepository } from './dynamo-repository';
 import { CognitoAuthProvider } from './external/cognito/adapter';
 import type { AuthProvider } from './external/provider';
-import { InMemoryUserIdentitiesRepository } from './in-memory-repository';
+import { PostgresUserIdentitiesRepository } from './postgres-repository';
 import type { UserIdentitiesRepository } from './repository';
 import { AuthService } from './service';
 
@@ -42,6 +47,7 @@ export function getAuthService(): AuthService {
   authServiceSingleton = new AuthService({
     cookieSecret: SESSION_COOKIE_SECRET,
     secure: NODE_ENV === 'production',
+    users: getUsersRepository(),
     userIdentities: getUserIdentitiesRepository(),
   });
   return authServiceSingleton;
@@ -51,10 +57,25 @@ export function getUserIdentitiesRepository(): UserIdentitiesRepository {
   if (userIdentitiesRepoSingleton) {
     return userIdentitiesRepoSingleton;
   }
-  // Epic 7 swaps this for a DynamoDB-backed impl. In dev/test we run
-  // with the in-memory impl so first-time-sign-in is reproducible.
-  userIdentitiesRepoSingleton = new InMemoryUserIdentitiesRepository();
+  userIdentitiesRepoSingleton = buildUserIdentitiesRepository();
   return userIdentitiesRepoSingleton;
+}
+
+function buildUserIdentitiesRepository(): UserIdentitiesRepository {
+  switch (DB_DIALECT) {
+    case 'dynamodb':
+      if (!DYNAMODB_USER_IDENTITIES_TABLE || !DYNAMODB_USERS_TABLE) {
+        throw new Error(
+          'DB_DIALECT=dynamodb requires DYNAMODB_USER_IDENTITIES_TABLE and DYNAMODB_USERS_TABLE',
+        );
+      }
+      return new DynamoUserIdentitiesRepository({
+        identitiesTableName: DYNAMODB_USER_IDENTITIES_TABLE,
+        usersTableName: DYNAMODB_USERS_TABLE,
+      });
+    case 'postgres':
+      return new PostgresUserIdentitiesRepository();
+  }
 }
 
 function buildCognitoProvider(): CognitoAuthProvider {
@@ -82,7 +103,7 @@ function buildCognitoProvider(): CognitoAuthProvider {
 }
 
 function regionFromPoolId(poolId: string): string {
-  // Cognito user-pool IDs always start with `<region>_<id>`.
+  // Cognito pool IDs are `<region>_<id>`. https://docs.aws.amazon.com/cognito/latest/developerguide/cognito-user-pool-settings-attributes.html
   const idx = poolId.indexOf('_');
   if (idx < 1) {
     throw new Error(`Cannot derive AWS region from pool id "${poolId}"`);
@@ -90,7 +111,6 @@ function regionFromPoolId(poolId: string): string {
   return poolId.slice(0, idx);
 }
 
-/** Test-only — swap singletons. Never call from production code. */
 export function __setAuthRegistry(opts: {
   authProvider?: AuthProvider;
   authService?: AuthService;

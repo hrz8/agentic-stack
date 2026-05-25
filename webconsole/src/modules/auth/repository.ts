@@ -1,26 +1,47 @@
+import type { UserRecord } from '#/modules/users/types';
+
 import type { OperatorTier } from './types';
 
-export type UserRecord = {
+export type UserIdentityRecord = {
   userId: string;
+  provider: string;
+  externalId: string;
+  externalEmail: string;
+  linkedAt: string;
+  lastSeenAt: string;
+};
+
+export type LinkIdentityInput = {
+  userId: string;
+  provider: string;
+  externalId: string;
+  externalEmail: string;
+};
+
+export type LinkExternalIdentityCreatingUserInput = {
+  provider: string;
+  externalId: string;
   email: string;
   roleTier: OperatorTier;
 };
 
-export type UserIdentityRecord = {
-  provider: string;
-  externalId: string;
-  userId: string;
+export type FindByExternalResult = {
+  user: UserRecord;
+  identity: UserIdentityRecord;
 };
 
 export interface UserIdentitiesRepository {
-  findByExternalId(opts: {
+  findByExternal(opts: {
     provider: string;
     externalId: string;
-  }): Promise<{ user: UserRecord; identity: UserIdentityRecord } | null>;
-  createUserAndIdentity(opts: {
-    provider: string;
-    externalId: string;
-    email: string;
-    roleTier: OperatorTier;
-  }): Promise<UserRecord>;
+  }): Promise<FindByExternalResult | null>;
+
+  linkIdentity(input: LinkIdentityInput): Promise<UserIdentityRecord>;
+
+  listForUser(userId: string): Promise<UserIdentityRecord[]>;
+
+  // Must be atomic: a partial write leaves an orphaned Users or UserIdentities row.
+  linkExternalIdentityCreatingUser(
+    input: LinkExternalIdentityCreatingUserInput,
+  ): Promise<{ user: UserRecord; identity: UserIdentityRecord }>;
 }

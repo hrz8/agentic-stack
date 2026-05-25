@@ -1,6 +1,9 @@
 import { jwtVerify, SignJWT } from 'jose';
 import { parseCookies, serializeCookie } from 'oslo/cookie';
 
+import type { UsersRepository } from '#/modules/users/repository';
+import type { UserRecord } from '#/modules/users/types';
+
 import {
   JWT_ALG,
   JWT_AUDIENCE,
@@ -9,10 +12,7 @@ import {
   SESSION_TTL_SECONDS,
 } from './constants';
 import type { ExternalIdentity } from './external/provider';
-import type {
-  UserIdentitiesRepository,
-  UserRecord,
-} from './repository';
+import type { UserIdentitiesRepository } from './repository';
 import type { OperatorTier, Session } from './types';
 
 export type ResponseHints = {
@@ -29,6 +29,7 @@ export type CreateSessionResult = {
 export type AuthServiceConfig = {
   cookieSecret: string;
   secure: boolean;
+  users: UsersRepository;
   userIdentities: UserIdentitiesRepository;
   groupToTier?: (groups: string[]) => OperatorTier;
 };
@@ -36,12 +37,14 @@ export type AuthServiceConfig = {
 export class AuthService {
   private readonly keyPromise: Promise<Uint8Array>;
   private readonly secure: boolean;
+  private readonly users: UsersRepository;
   private readonly userIdentities: UserIdentitiesRepository;
   private readonly groupToTier: (groups: string[]) => OperatorTier;
 
   constructor(config: AuthServiceConfig) {
     this.keyPromise = Promise.resolve(new TextEncoder().encode(config.cookieSecret));
     this.secure = config.secure;
+    this.users = config.users;
     this.userIdentities = config.userIdentities;
     this.groupToTier = config.groupToTier ?? defaultGroupToTier;
   }
@@ -65,25 +68,40 @@ export class AuthService {
   }
 
   async createSessionFromIdentity(identity: ExternalIdentity): Promise<CreateSessionResult> {
-    const existing = await this.userIdentities.findByExternalId({
+    let user: UserRecord;
+    let isNewUser = false;
+
+    const existing = await this.userIdentities.findByExternal({
       provider: identity.provider,
       externalId: identity.externalId,
     });
 
-    let user: UserRecord;
-    let isNewUser = false;
     if (existing) {
       user = existing.user;
     } else {
-      const groups = extractGroups(identity.rawClaims);
-      const roleTier = this.groupToTier(groups);
-      user = await this.userIdentities.createUserAndIdentity({
-        provider: identity.provider,
-        externalId: identity.externalId,
-        email: identity.email,
-        roleTier,
-      });
-      isNewUser = true;
+      // Same email via a second provider links to the existing Users row
+      // rather than minting a duplicate user.
+      const byEmail = await this.users.getByEmail(identity.email);
+      if (byEmail) {
+        await this.userIdentities.linkIdentity({
+          userId: byEmail.userId,
+          provider: identity.provider,
+          externalId: identity.externalId,
+          externalEmail: identity.email,
+        });
+        user = byEmail;
+      } else {
+        const groups = extractGroups(identity.rawClaims);
+        const roleTier = this.groupToTier(groups);
+        const created = await this.userIdentities.linkExternalIdentityCreatingUser({
+          provider: identity.provider,
+          externalId: identity.externalId,
+          email: identity.email,
+          roleTier,
+        });
+        user = created.user;
+        isNewUser = true;
+      }
     }
 
     const session: Session = {

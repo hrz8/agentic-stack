@@ -1,7 +1,6 @@
 import { requireSuperadmin, requireTenantMember } from '#/modules/auth/authz';
 import type { Session } from '#/modules/auth/types';
-import { projectTenant } from '#/modules/tenants/projection';
-import type { TenantsRepository } from '#/modules/tenants/repository';
+import type { TenantsService } from '#/modules/tenants/service';
 import { AppError } from '#/shared/errors/app-error';
 import { ERROR_CODE } from '#/shared/errors/error-codes';
 
@@ -11,16 +10,16 @@ import type { AuditEntry } from './types';
 export class AuditService {
   constructor(
     private readonly auditRepo: AuditRepository,
-    private readonly tenantsRepo: TenantsRepository,
+    private readonly tenantsService: TenantsService,
   ) {}
 
   async listAudit(filter: AuditFilter, session: Session): Promise<AuditEntry[]> {
     if (filter.tenantSlug) {
-      const stored = await this.tenantsRepo.get(filter.tenantSlug);
-      if (!stored) {
+      const tenant = await this.tenantsService.getTenant(filter.tenantSlug, session);
+      if (!tenant) {
         throw new AppError(ERROR_CODE.AUDIT_TENANT_NOT_FOUND, 'Tenant not found', 404);
       }
-      requireTenantMember(projectTenant(stored, session), session);
+      requireTenantMember(tenant, session);
     } else {
       requireSuperadmin(session);
     }

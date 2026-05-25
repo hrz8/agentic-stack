@@ -28,6 +28,11 @@ export default defineConfig([
       'curly': ['error', 'all'],
       'no-new': 'off',
       'no-console': ['error', { allow: ['info', 'warn', 'error'] }],
+      '@typescript-eslint/no-unused-vars': ['error', {
+        argsIgnorePattern: '^_',
+        varsIgnorePattern: '^_',
+        caughtErrorsIgnorePattern: '^_',
+      }],
       'react-hooks/rules-of-hooks': 'error',
       'react-hooks/exhaustive-deps': 'error',
       '@stylistic/brace-style': ['error', '1tbs', { allowSingleLine: true }],

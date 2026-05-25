@@ -1,15 +1,33 @@
-/**
- * Tenants domain types. Pure shapes — no UI helpers, no formatting.
- */
+import type { AgentStatus } from '#/modules/agents/types';
+import type { TenantRole } from '#/modules/members/types';
+export type { TenantRole };
 
 export type TenantStatus = 'ACTIVE' | 'ARCHIVED';
 export type SyncStatus = 'QUEUED' | 'RUNNING' | 'COMPLETE' | 'FAILED';
-export type TenantRole = 'admin' | 'uploader';
+
+export type TenantRecord = {
+  tenantId: string;
+  name: string;
+  slug: string;
+  status: TenantStatus;
+  createdAt: string;
+  createdBy: string;
+};
+
+export type CreateTenantInput = {
+  name: string;
+  slug: string;
+  createdBy: string;
+};
+
+export type UpdateTenantPatch = {
+  name?: string;
+};
 
 export type AgentSummary = {
   slug: string;
   name: string;
-  status: TenantStatus;
+  status: AgentStatus;
   agentId: string;
   runtimeArn: string;
   runtimeUrl: string;
@@ -31,7 +49,6 @@ export type Tenant = {
   slug: string;
   name: string;
   status: TenantStatus;
-  /** Per-operator projection. Computed by the service from members × session. */
   operatorRole: TenantRole | null;
   agents: AgentSummary[];
   members: Member[];

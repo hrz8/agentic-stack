@@ -42,6 +42,12 @@ export class WebconsoleTables extends Construct {
       partitionKey: { name: 'userId', type: dynamodb.AttributeType.STRING },
     });
 
+    this.usersTable.addGlobalSecondaryIndex({
+      indexName: 'EmailIndex',
+      partitionKey: { name: 'email', type: dynamodb.AttributeType.STRING },
+      projectionType: dynamodb.ProjectionType.ALL,
+    });
+
     this.userIdentitiesTable = new dynamodb.Table(this, 'UserIdentitiesTable', {
       ...baseProps,
       tableName: `twai-${stage.toLowerCase()}-webconsole-user-identities`,

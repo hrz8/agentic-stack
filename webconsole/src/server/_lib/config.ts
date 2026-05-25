@@ -11,7 +11,7 @@ const configSchema = z.object({
   COGNITO_LOGOUT_URL: z.url().optional(),
   SESSION_COOKIE_SECRET: z.string().optional(),
 
-  DB_DIALECT: z.enum(['dynamodb']).default('dynamodb'),
+  DB_DIALECT: z.enum(['dynamodb', 'postgres']).default('dynamodb'),
   DYNAMODB_USERS_TABLE: z.string().optional(),
   DYNAMODB_USER_IDENTITIES_TABLE: z.string().optional(),
   DYNAMODB_TENANTS_TABLE: z.string().optional(),
