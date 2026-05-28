@@ -226,8 +226,8 @@
   "console_signout_confirm": "Sign out",
 
   "console_archive_tenant_title": "Archive {name}?",
-  "console_archive_tenant_body": "{name} ({slug}) will become read-only. Members keep visibility but can't upload, sync, or change roles.",
-  "console_archive_tenant_what_happens": "The Tenant moves to ARCHIVED. KBs and runtimes stay deployed. Restore from the Tenants list.",
+  "console_archive_tenant_body": "{name} ({slug}) and all of its Agents will be archived. AWS resources (runtimes, KBs, buckets) are NOT touched — run `cdk destroy` separately to remove infrastructure.",
+  "console_archive_tenant_what_happens": "Every active Agent under this Tenant is archived first, then the Tenant itself moves to ARCHIVED. Members lose webconsole access. This action is one-way in v1.",
   "console_archive_tenant_confirm": "Archive {slug}",
   "console_archive_tenant_context": "Tenant",
 
@@ -253,11 +253,6 @@
 
   "console_register_agent_title": "Register Agent in {tenantName}",
   "console_register_agent_intro": "Run the per-Tenant CDK stack first; this form records what was deployed.",
-  "console_register_agent_mode_manual": "Enter manually",
-  "console_register_agent_mode_cfn": "Register from CloudFormation outputs",
-  "console_register_agent_cfn_hint": "Paste the `aws cloudformation describe-stacks` output for `TwaiTenantStack-{slug}`. Values prefill the fields below — review before submitting.",
-  "console_register_agent_stack_outputs": "Stack outputs (JSON)",
-  "console_register_agent_prefill": "Prefill from outputs",
   "console_register_agent_display_name": "Display name",
   "console_register_agent_slug": "Agent slug",
   "console_register_agent_slug_hint": "2–18 chars, lowercase, hyphens. Examples: booking, support-eu.",

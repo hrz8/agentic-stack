@@ -226,8 +226,8 @@
   "console_signout_confirm": "Log keluar",
 
   "console_archive_tenant_title": "Arkibkan {name}?",
-  "console_archive_tenant_body": "{name} ({slug}) akan menjadi baca-sahaja. Ahli kekal melihat tetapi tidak boleh memuat naik, sync, atau menukar peranan.",
-  "console_archive_tenant_what_happens": "Tenant berpindah ke ARCHIVED. KB dan runtime kekal digerakkan. Pulihkan daripada senarai Tenant.",
+  "console_archive_tenant_body": "{name} ({slug}) dan semua Agent-nya akan diarkibkan. Sumber AWS (runtime, KB, bucket) TIDAK disentuh — jalankan `cdk destroy` berasingan untuk membuang infrastruktur.",
+  "console_archive_tenant_what_happens": "Setiap Agent aktif di bawah Tenant ini diarkibkan dahulu, kemudian Tenant itu sendiri beralih ke ARCHIVED. Ahli kehilangan akses webconsole. Tindakan ini sehala dalam v1.",
   "console_archive_tenant_confirm": "Arkibkan {slug}",
   "console_archive_tenant_context": "Tenant",
 
@@ -253,11 +253,6 @@
 
   "console_register_agent_title": "Daftar Agent di {tenantName}",
   "console_register_agent_intro": "Jalankan stack CDK per-Tenant dahulu; borang ini merekod apa yang telah digerakkan.",
-  "console_register_agent_mode_manual": "Isi secara manual",
-  "console_register_agent_mode_cfn": "Daftar daripada output CloudFormation",
-  "console_register_agent_cfn_hint": "Tampal output `aws cloudformation describe-stacks` untuk `TwaiTenantStack-{slug}`. Nilai akan mengisi medan di bawah — semak sebelum hantar.",
-  "console_register_agent_stack_outputs": "Output stack (JSON)",
-  "console_register_agent_prefill": "Isi daripada output",
   "console_register_agent_display_name": "Nama paparan",
   "console_register_agent_slug": "Slug agent",
   "console_register_agent_slug_hint": "2–18 aksara, huruf kecil, sengkang. Contoh: booking, support-eu.",

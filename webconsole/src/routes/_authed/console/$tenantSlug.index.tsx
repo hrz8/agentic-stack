@@ -25,14 +25,15 @@ import { Tabs, TabsList, TabsTrigger } from '#/components/ui/tabs';
 import { useDialogState } from '#/hooks/use-dialog-state';
 import type { Member, Tenant } from '#/modules/tenants/types';
 import { m } from '#/paraglide/messages.js';
+import { registerAgentServerFn } from '#/server/agents/server-fns';
 import { listAuditServerFn } from '#/server/audit/server-fns';
 import {
   archiveTenantServerFn,
   inviteMemberServerFn,
-  registerAgentServerFn,
   revokeMemberServerFn,
 } from '#/server/tenants/server-fns';
 
+import { Route as ConsoleRoute } from '../console';
 import { Route as TenantLayoutRoute } from './$tenantSlug';
 
 type TenantDialog =
@@ -59,11 +60,13 @@ export const Route = createFileRoute('/_authed/console/$tenantSlug/')({
 
 function TenantDetailPage() {
   const { tenant } = TenantLayoutRoute.useLoaderData();
+  const { operator } = ConsoleRoute.useLoaderData();
   const { audit } = Route.useLoaderData();
   const tab = Route.useSearch({ select: (s) => s.tab as TenantTab });
   const navigate = useNavigate();
   const router = useRouter();
   const isAdmin = tenant.operatorRole === 'admin';
+  const isSuperadmin = operator.tier === 'superadmin';
 
   const dialog = useDialogState<TenantDialog>();
   const revokeMember =
@@ -84,9 +87,8 @@ function TenantDetailPage() {
   async function doRegisterAgent(input: {
     name: string;
     slug: string;
-    agentId: string;
-    runtimeArn: string;
-    runtimeUrl: string;
+    agentRuntimeArn: string;
+    agentRuntimeUrl?: string;
     kbId: string;
     docsBucket: string;
   }) {
@@ -147,7 +149,7 @@ function TenantDetailPage() {
             subtitle={m.console_tenant_subtitle()}
             actions={
               <>
-                {tab === 'agents' && isAdmin && (
+                {tab === 'agents' && isSuperadmin && (
                   <Button size="sm" onClick={() => dialog.open({ kind: 'register-agent' })}>
                     <PlusIcon className="size-3.5" />
                     {m.console_tenant_register_agent()}
@@ -159,7 +161,7 @@ function TenantDetailPage() {
                     {m.console_tenant_invite_member()}
                   </Button>
                 )}
-                {isAdmin && tenant.status === 'ACTIVE' && (
+                {isSuperadmin && tenant.status === 'ACTIVE' && (
                   <Button
                     size="sm"
                     variant="ghost"
@@ -201,7 +203,7 @@ function TenantDetailPage() {
             {tab === 'agents' && (
               <AgentsTab
                 tenant={tenant}
-                canRegister={isAdmin}
+                canRegister={isSuperadmin}
                 onRegister={() => dialog.open({ kind: 'register-agent' })}
               />
             )}
@@ -238,7 +240,7 @@ function TenantDetailPage() {
         open={dialog.isOpen('register-agent')}
         onOpenChange={(o) => !o && dialog.close()}
         tenant={tenant}
-        onConfirm={doRegisterAgent}
+        onSubmit={doRegisterAgent}
       />
 
       <InviteMemberDialog

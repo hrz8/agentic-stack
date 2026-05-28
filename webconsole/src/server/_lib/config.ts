@@ -2,6 +2,7 @@ import { z } from 'zod';
 
 const configSchema = z.object({
   NODE_ENV: z.string().default('development'),
+  AWS_REGION: z.string().default('us-east-1'),
 
   AUTH_PROVIDER: z.enum(['cognito']).default('cognito'),
   COGNITO_USER_POOL_ID: z.string().optional(),
@@ -39,6 +40,7 @@ const config = configSchema.parse(process.env);
 
 export const {
   NODE_ENV,
+  AWS_REGION,
   AUTH_PROVIDER,
   COGNITO_USER_POOL_ID,
   COGNITO_USER_POOL_CLIENT_ID,

@@ -34,13 +34,14 @@ import {
 import { Tabs, TabsList, TabsTrigger } from '#/components/ui/tabs';
 import type { AgentSummary, Document, Tenant } from '#/modules/tenants/types';
 import { m } from '#/paraglide/messages.js';
-import { listAuditServerFn } from '#/server/audit/server-fns';
 import {
   archiveAgentServerFn,
   getAgentServerFn,
-  listDocumentsServerFn,
-} from '#/server/tenants/server-fns';
+} from '#/server/agents/server-fns';
+import { listAuditServerFn } from '#/server/audit/server-fns';
+import { listDocumentsServerFn } from '#/server/tenants/server-fns';
 
+import { Route as ConsoleRoute } from '../console';
 import { Route as TenantLayoutRoute } from './$tenantSlug';
 
 type AgentTab = 'overview' | 'documents' | 'audit';
@@ -76,6 +77,7 @@ export const Route = createFileRoute('/_authed/console/$tenantSlug/$agentSlug')(
 
 function AgentDetailPage() {
   const { tenant } = TenantLayoutRoute.useLoaderData();
+  const { operator } = ConsoleRoute.useLoaderData();
   const { agent, documents, audit } = Route.useLoaderData();
   // TanStack's inference of validateSearch's return type narrows oddly through
   // the route registration. Read the raw search and re-narrow ourselves.
@@ -83,6 +85,7 @@ function AgentDetailPage() {
   const navigate = useNavigate();
   const router = useRouter();
   const isAdmin = tenant.operatorRole === 'admin';
+  const isSuperadmin = operator.tier === 'superadmin';
   const canUpload = isAdmin || tenant.operatorRole === 'uploader';
   const [archiveOpen, setArchiveOpen] = useState(false);
   const [archiveBusy, setArchiveBusy] = useState(false);
@@ -127,7 +130,7 @@ function AgentDetailPage() {
               </>
             }
             actions={
-              isAdmin && agent.status === 'ACTIVE' ? (
+              isSuperadmin && agent.status === 'ACTIVE' ? (
                 <Button
                   size="sm"
                   variant="ghost"

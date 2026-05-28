@@ -90,17 +90,27 @@ export class DynamoAgentsRepository implements AgentsRepository {
   }
 
   async getBySlug(tenantId: string, slug: string): Promise<AgentRecord | null> {
-    // No (tenantId, slug) GSI; client-side filter over the tenant partition is fine while per-tenant agent count stays small.
-    const out = await this.client.send(new QueryCommand({
-      TableName: this.tableName,
-      IndexName: this.tenantIdIndex,
-      KeyConditionExpression: 'tenantId = :tenantId',
-      FilterExpression: '#slug = :slug',
-      ExpressionAttributeNames: { '#slug': 'slug' },
-      ExpressionAttributeValues: { ':tenantId': tenantId, ':slug': slug },
-      Limit: 1,
-    }));
-    return (out.Items?.[0] as AgentRecord | undefined) ?? null;
+    // TODO(slug-gsi): add a (tenantId, slug) GSI; client-side filter is fine
+    // while per-tenant agent count stays small. Do NOT add `Limit: 1` — DDB
+    // applies Limit to items READ from the index BEFORE FilterExpression
+    // runs, so it silently misses matches when the first row isn't the target.
+    let exclusiveStartKey: Record<string, unknown> | undefined;
+    do {
+      const out = await this.client.send(new QueryCommand({
+        TableName: this.tableName,
+        IndexName: this.tenantIdIndex,
+        KeyConditionExpression: 'tenantId = :tenantId',
+        FilterExpression: '#slug = :slug',
+        ExpressionAttributeNames: { '#slug': 'slug' },
+        ExpressionAttributeValues: { ':tenantId': tenantId, ':slug': slug },
+        ExclusiveStartKey: exclusiveStartKey,
+      }));
+      if (out.Items && out.Items.length > 0) {
+        return out.Items[0] as AgentRecord;
+      }
+      exclusiveStartKey = out.LastEvaluatedKey;
+    } while (exclusiveStartKey);
+    return null;
   }
 
   async update(agentId: string, patch: UpdateAgentPatch): Promise<AgentRecord> {

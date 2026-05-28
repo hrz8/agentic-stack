@@ -1,7 +1,7 @@
 import { createServerFn } from '@tanstack/react-start';
 import { z } from 'zod';
 
-import { getAuditService } from '#/modules/audit/registry';
+import { getAuditService } from '#/modules/_composition';
 import { safe } from '#/server/_lib/safe-handler';
 import { zodInput } from '#/server/_lib/zod-input';
 

@@ -67,15 +67,25 @@ export class DynamoTenantsRepository implements TenantsRepository {
   }
 
   async getBySlug(slug: string): Promise<TenantRecord | null> {
-    // No slug GSI yet; scan is acceptable while operator-write rate is low.
-    const out = await this.client.send(new ScanCommand({
-      TableName: this.tableName,
-      FilterExpression: '#slug = :slug',
-      ExpressionAttributeNames: { '#slug': 'slug' },
-      ExpressionAttributeValues: { ':slug': slug },
-      Limit: 1,
-    }));
-    return (out.Items?.[0] as TenantRecord | undefined) ?? null;
+    // TODO(slug-gsi): add a slug GSI; scan-with-filter is fine while tenant
+    // count stays small but is O(N). Do NOT add `Limit: 1` — DDB applies
+    // Limit to SCANNED items, not FILTERED items, so it silently misses
+    // matches when the first scanned row isn't the target.
+    let exclusiveStartKey: Record<string, unknown> | undefined;
+    do {
+      const out = await this.client.send(new ScanCommand({
+        TableName: this.tableName,
+        FilterExpression: '#slug = :slug',
+        ExpressionAttributeNames: { '#slug': 'slug' },
+        ExpressionAttributeValues: { ':slug': slug },
+        ExclusiveStartKey: exclusiveStartKey,
+      }));
+      if (out.Items && out.Items.length > 0) {
+        return out.Items[0] as TenantRecord;
+      }
+      exclusiveStartKey = out.LastEvaluatedKey;
+    } while (exclusiveStartKey);
+    return null;
   }
 
   async list(): Promise<TenantRecord[]> {

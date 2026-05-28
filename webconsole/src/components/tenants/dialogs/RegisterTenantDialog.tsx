@@ -12,14 +12,8 @@ import {
 } from '#/components/ui/dialog';
 import { Input } from '#/components/ui/input';
 import { Label } from '#/components/ui/label';
+import { validateSlug } from '#/lib/slug';
 import { m } from '#/paraglide/messages.js';
-
-const SLUG_RE = /^[a-z][a-z0-9-]{0,16}[a-z0-9]$/;
-const RESERVED = new Set([
-  'shared', 'auth', 'login', 'logout', '_global',
-  'admin', 'system', 'default', 'tenants', 'agents',
-  'documents', 'members', 'audit-log',
-]);
 
 interface RegisterTenantDialogProps {
   open: boolean;
@@ -53,17 +47,9 @@ export function RegisterTenantDialog({
     if (slug.length === 0) {
       return null;
     }
-    if (slug.length < 2) {
-      return 'Minimum 2 characters.';
-    }
-    if (slug.length > 18) {
-      return 'Maximum 18 characters.';
-    }
-    if (!SLUG_RE.test(slug)) {
-      return 'Use lowercase letters, digits, and hyphens. Must start with a letter and end with a letter or digit.';
-    }
-    if (RESERVED.has(slug)) {
-      return `"${slug}" is reserved. Pick another slug.`;
+    const result = validateSlug(slug);
+    if (!result.ok) {
+      return result.message;
     }
     if (taken.has(slug)) {
       return 'Already in use. Pick another slug.';

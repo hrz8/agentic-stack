@@ -1,3 +1,4 @@
+import { validateSlug } from '#/lib/slug';
 import type { AgentsRepository } from '#/modules/agents/repository';
 import {
   requireSuperadmin,
@@ -18,6 +19,7 @@ import type {
   Document,
   Member,
   Tenant,
+  TenantRecord,
   TenantRole,
 } from './types';
 
@@ -27,6 +29,11 @@ export type TenantsServiceDeps = {
   members: MembersRepository;
   documents: DocumentsRepository;
 };
+
+export type RegisterTenantResult =
+  | { ok: true; tenant: Tenant }
+  | { ok: false; reason: 'duplicate' }
+  | { ok: false; reason: 'invalid-slug'; message: string };
 
 export class TenantsService {
   private readonly tenants: TenantsRepository;
@@ -105,107 +112,48 @@ export class TenantsService {
   async registerTenant(
     input: { name: string; slug: string },
     session: Session,
-  ): Promise<{ ok: true; tenant: Tenant } | { ok: false; reason: 'duplicate' }> {
+  ): Promise<RegisterTenantResult> {
     requireSuperadmin(session);
-    try {
-      const record = await this.tenants.create({
-        name: input.name,
-        slug: input.slug,
-        createdBy: session.userId,
-      });
-      const tenant = await this.composeTenantView(record, session);
-      return { ok: true, tenant };
-    } catch (err) {
-      if (err instanceof AppError && err.code === ERROR_CODE.TENANT_DUPLICATE) {
-        return { ok: false, reason: 'duplicate' };
-      }
-      throw err;
+
+    const slugCheck = validateSlug(input.slug);
+    if (!slugCheck.ok) {
+      return { ok: false, reason: 'invalid-slug', message: slugCheck.message };
     }
+
+    // TODO(slug-reservation): replace this pre-flight with a slug reservation
+    // table — the repo's condition-check only covers tenantId collisions, so
+    // without this check two tenants could share a slug, and the gap between
+    // the check and the create is a small race window.
+    const existing = await this.tenants.getBySlug(input.slug);
+    if (existing) {
+      return { ok: false, reason: 'duplicate' };
+    }
+
+    const record = await this.tenants.create({
+      name: input.name,
+      slug: input.slug,
+      createdBy: session.userId,
+    });
+    const tenant = await this.composeTenantView(record, session);
+    return { ok: true, tenant };
   }
 
   async archiveTenant(slug: string, session: Session): Promise<void> {
+    requireSuperadmin(session);
     const record = await this.tenants.getBySlug(slug);
     if (!record) {
       throw new AppError(ERROR_CODE.TENANT_NOT_FOUND, 'Tenant not found', 404);
     }
-    const tenant = await this.composeTenantView(record, session);
-    requireTenantAdmin(tenant, session);
-    await this.tenants.archive(record.tenantId);
-  }
-
-  async registerAgent(
-    input: {
-      tenantSlug: string;
-      name: string;
-      slug: string;
-      agentId: string;
-      runtimeArn: string;
-      runtimeUrl: string;
-      kbId: string;
-      docsBucket: string;
-    },
-    session: Session,
-  ): Promise<
-    | { ok: true; agent: AgentSummary }
-    | { ok: false; reason: 'tenant-not-found' | 'duplicate' }
-  > {
-    const record = await this.tenants.getBySlug(input.tenantSlug);
-    if (!record) {
-      throw new AppError(ERROR_CODE.TENANT_NOT_FOUND, 'Tenant not found', 404);
-    }
-    const tenant = await this.composeTenantView(record, session);
-    requireTenantAdmin(tenant, session);
-    try {
-      const created = await this.agents.create({
-        tenantId: record.tenantId,
-        name: input.name,
-        slug: input.slug,
-        agentRuntimeArn: input.runtimeArn,
-        agentRuntimeUrl: input.runtimeUrl,
-        kbId: input.kbId,
-        docsBucket: input.docsBucket,
-        createdBy: session.userId,
-      });
-      return {
-        ok: true,
-        agent: {
-          slug: created.slug,
-          name: created.name,
-          status: created.status,
-          agentId: created.agentId,
-          runtimeArn: created.agentRuntimeArn,
-          runtimeUrl: created.agentRuntimeUrl,
-          kbId: created.kbId,
-          docsBucket: created.docsBucket,
-          docCount: 0,
-          lastSyncStatus: null,
-          lastSyncedAt: null,
-        },
-      };
-    } catch (err) {
-      if (err instanceof AppError && err.code === ERROR_CODE.AGENT_DUPLICATE) {
-        return { ok: false, reason: 'duplicate' };
+    // Cascade agents first so a partial failure aborts before the tenant flip,
+    // leaving the operator a retryable state instead of a zombie tenant. DDB
+    // has no cross-table transaction.
+    const agents = await this.agents.listForTenant(record.tenantId);
+    for (const agent of agents) {
+      if (agent.status === 'ACTIVE') {
+        await this.agents.archive(agent.agentId);
       }
-      throw err;
     }
-  }
-
-  async archiveAgent(
-    tenantSlug: string,
-    agentSlug: string,
-    session: Session,
-  ): Promise<void> {
-    const record = await this.tenants.getBySlug(tenantSlug);
-    if (!record) {
-      throw new AppError(ERROR_CODE.TENANT_NOT_FOUND, 'Tenant not found', 404);
-    }
-    const tenant = await this.composeTenantView(record, session);
-    requireTenantAdmin(tenant, session);
-    const agent = await this.agents.getBySlug(record.tenantId, agentSlug);
-    if (!agent) {
-      throw new AppError(ERROR_CODE.AGENT_NOT_FOUND, 'Agent not found', 404);
-    }
-    await this.agents.archive(agent.agentId);
+    await this.tenants.archive(record.tenantId);
   }
 
   async inviteMember(
@@ -256,7 +204,7 @@ export class TenantsService {
     await this.members.revoke(record.tenantId, input.memberId);
   }
 
-  async composeTenantView(record: import('./types').TenantRecord, session: Session): Promise<Tenant> {
+  async composeTenantView(record: TenantRecord, session: Session): Promise<Tenant> {
     const [agents, members] = await Promise.all([
       this.agents.listForTenant(record.tenantId),
       this.members.listForTenant(record.tenantId),
