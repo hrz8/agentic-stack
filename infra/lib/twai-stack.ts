@@ -16,6 +16,7 @@ import { WebconsoleDistribution } from './constructs/webconsole-distribution.js'
 import { WebconsoleFunction } from './constructs/webconsole-function.js';
 import { WebconsoleTables } from './constructs/webconsole-tables.js';
 import { WebconsoleUserPool } from './constructs/webconsole-user-pool.js';
+import { WebsiteDistribution } from './constructs/website-distribution.js';
 
 const STACK_NAME = 'TwaiStack';
 
@@ -79,6 +80,8 @@ export class TwaiStack extends Stack {
       stage,
       functionUrl: webconsoleFn.functionUrl,
     });
+
+    new WebsiteDistribution(this, 'Website', { stage });
 
     // Pool origins are literal strings (not refs to the distribution) to
     // avoid Function→Distribution→FunctionUrl→Function cycle.

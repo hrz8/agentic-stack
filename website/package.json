@@ -1,0 +1,41 @@
+{
+  "name": "twai-website",
+  "private": true,
+  "type": "module",
+  "version": "0.1.0",
+  "description": "TWAI marketing / landing-page site",
+  "author": "trinitywizards.com",
+  "license": "ISC",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "astro": "astro",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "typecheck": "astro check",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "lighthouse": "lighthouse --output=json --output-path=./lighthouse-baseline.json --chrome-flags=\"--headless\" --only-categories=performance"
+  },
+  "dependencies": {
+    "@tailwindcss/vite": "^4.2.4",
+    "astro": "^6.4.2",
+    "tailwindcss": "^4.2.4"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.4",
+    "@eslint/js": "^10.0.1",
+    "@stylistic/eslint-plugin": "^5.10.0",
+    "eslint": "^10.1.0",
+    "eslint-plugin-astro": "^1.4.0",
+    "eslint-plugin-simple-import-sort": "^13.0.0",
+    "lighthouse": "^13.0.0",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.57.2",
+    "vitest": "^4.1.1"
+  }
+}

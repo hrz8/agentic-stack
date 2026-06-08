@@ -1,6 +1,6 @@
 # AGENTS.md
 
-This monorepo holds five independent npm projects that together deliver the
+This monorepo holds six independent npm projects that together deliver the
 TWAI platform:
 
 | Project       | Role                                                                  | Default port |
@@ -9,6 +9,7 @@ TWAI platform:
 | `backend/`    | Express CopilotKit Runtime — proxies the SPA to AgentCore.            | `3400` (LWA: `3000`) |
 | `agent/`      | Strands Agents (weather, mab-booking, …) deployed to AgentCore.       | `8080–`      |
 | `webconsole/` | TanStack Start app — Operator surface for Tenant + Agent management.  | `3009`       |
+| `website/`    | Astro 6 marketing / landing-page site (S3 + CloudFront, manual deploy). | `4321`     |
 | `infra/`      | CDK (TypeScript). Provisions every AWS resource the above consume.    | —            |
 
 There is **no workspace root**; each project has its own `package.json`,
