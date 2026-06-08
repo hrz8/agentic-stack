@@ -1,0 +1,12 @@
+---
+import { DEFAULT_LOCALE, LOCALES } from '../../i18n/index.js';
+import { absoluteLocaleUrl } from '../../i18n/paths.js';
+
+const origin = Astro.site?.origin ?? Astro.url.origin;
+const currentPath = Astro.url.pathname;
+---
+
+{LOCALES.map((code) => (
+  <link rel="alternate" hreflang={code} href={absoluteLocaleUrl(currentPath, code, origin)} />
+))}
+<link rel="alternate" hreflang="x-default" href={absoluteLocaleUrl(currentPath, DEFAULT_LOCALE, origin)} />

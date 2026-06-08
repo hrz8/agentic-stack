@@ -1,0 +1,89 @@
+---
+---
+
+<button
+  type="button"
+  class="theme-toggle"
+  aria-label="Toggle dark mode"
+  data-theme-toggle
+>
+  <span class="theme-toggle-icon" data-icon-light aria-hidden="true">☀</span>
+  <span class="theme-toggle-icon" data-icon-dark aria-hidden="true">☾</span>
+</button>
+
+<script is:inline>
+  (function () {
+    const btn = document.querySelector('[data-theme-toggle]');
+    if (!btn) { return; }
+    const root = document.documentElement;
+
+    function syncIcons() {
+      const isDark = root.getAttribute('data-theme') === 'dark';
+      btn.setAttribute('aria-pressed', isDark ? 'true' : 'false');
+    }
+
+    btn.addEventListener('click', () => {
+      const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      if (next === 'dark') {
+        root.setAttribute('data-theme', 'dark');
+      } else {
+        root.removeAttribute('data-theme');
+      }
+      try {
+        localStorage.setItem('theme', next);
+      } catch (_) {
+        /* localStorage disabled — change is session-only */
+      }
+      syncIcons();
+    });
+
+    syncIcons();
+  })();
+</script>
+
+<style>
+  .theme-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--fg-muted);
+    cursor: pointer;
+    transition: border-color 0.18s ease, color 0.18s ease, background 0.18s ease;
+    position: relative;
+  }
+  .theme-toggle:hover {
+    color: var(--fg);
+    border-color: var(--border-strong);
+  }
+  .theme-toggle-icon {
+    position: absolute;
+    inset: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    line-height: 1;
+    transition: opacity 0.18s ease, transform 0.18s ease;
+  }
+  [data-icon-light] {
+    opacity: 1;
+    transform: scale(1);
+  }
+  [data-icon-dark] {
+    opacity: 0;
+    transform: scale(0.8) rotate(-30deg);
+  }
+  :global([data-theme='dark']) .theme-toggle [data-icon-light] {
+    opacity: 0;
+    transform: scale(0.8) rotate(30deg);
+  }
+  :global([data-theme='dark']) .theme-toggle [data-icon-dark] {
+    opacity: 1;
+    transform: scale(1);
+  }
+</style>

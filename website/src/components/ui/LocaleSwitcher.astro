@@ -1,0 +1,72 @@
+---
+import { LOCALE_LABELS, LOCALES, resolveLocale, t } from '../../i18n/index.js';
+import { localizedPath } from '../../i18n/paths.js';
+
+const currentLocale = resolveLocale(Astro.currentLocale);
+const currentPath = Astro.url.pathname;
+
+const targets = LOCALES.map((code) => ({
+  code,
+  label: LOCALE_LABELS[code],
+  href: localizedPath(currentPath, code),
+  isActive: code === currentLocale,
+}));
+---
+
+<div class="locale" role="group" aria-label={t('locale.switchLabel', currentLocale)}>
+  {targets.map(({ code, label, href, isActive }) => (
+    <a
+      href={href}
+      class:list={['locale-btn', { active: isActive }]}
+      data-locale={code}
+      aria-current={isActive ? 'page' : undefined}
+    >
+      {label}
+    </a>
+  ))}
+</div>
+
+<script>
+  // tw_locale suppresses the edge auto-redirect on `/`.
+  document.querySelectorAll<HTMLAnchorElement>('.locale-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const code = btn.dataset.locale;
+      if (!code) {return;}
+      const oneYear = 60 * 60 * 24 * 365;
+      const secure = location.protocol === 'https:' ? '; Secure' : '';
+      document.cookie = `tw_locale=${code}; Path=/; Max-Age=${oneYear}; SameSite=Lax${secure}`;
+    });
+  });
+</script>
+
+<style>
+  .locale {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    padding: 2px;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: var(--surface);
+  }
+  .locale-btn {
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    padding: 0.4em 0.7em;
+    border-radius: 999px;
+    color: var(--fg-muted);
+    text-decoration: none;
+    transition:
+      background-color 0.18s ease,
+      color 0.18s ease;
+  }
+  .locale-btn:hover {
+    color: var(--fg);
+  }
+  .locale-btn.active {
+    background: var(--accent);
+    color: var(--accent-fg);
+  }
+</style>

@@ -1,0 +1,117 @@
+---
+type Variant = 'primary' | 'secondary' | 'ghost';
+type Size = 'sm' | 'md' | 'lg';
+
+interface Props {
+  variant?: Variant;
+  size?: Size;
+  href?: string;
+  type?: 'button' | 'submit' | 'reset';
+  class?: string;
+  disabled?: boolean;
+}
+
+const {
+  variant = 'primary',
+  size = 'md',
+  href,
+  type = 'button',
+  class: className = '',
+  disabled = false,
+} = Astro.props;
+
+const variantClass = {
+  primary: 'btn-primary',
+  secondary: 'btn-secondary',
+  ghost: 'btn-ghost',
+}[variant];
+
+const sizeClass = {
+  sm: 'btn-sm',
+  md: '',
+  lg: 'btn-lg',
+}[size];
+
+const Tag = href ? 'a' : 'button';
+---
+
+<Tag
+  class:list={['btn', variantClass, sizeClass, className]}
+  href={href}
+  type={href ? undefined : type}
+  disabled={disabled || undefined}
+  aria-disabled={disabled ? 'true' : undefined}
+>
+  <slot />
+</Tag>
+
+<style>
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.55em;
+    font-family: var(--font-body);
+    font-weight: 500;
+    font-size: 0.95rem;
+    letter-spacing: -0.01em;
+    padding: 0.7em 1.15em;
+    border-radius: var(--radius-sm);
+    border: 1px solid transparent;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+    text-decoration: none;
+    transition:
+      transform 0.14s ease,
+      background 0.18s ease,
+      border-color 0.18s ease,
+      box-shadow 0.18s ease,
+      color 0.18s ease;
+  }
+  .btn:disabled,
+  .btn[aria-disabled='true'] {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+  .btn:active:not(:disabled):not([aria-disabled='true']) {
+    transform: translateY(1px);
+  }
+
+  .btn-primary {
+    background: var(--accent);
+    color: var(--accent-fg);
+    box-shadow: var(--shadow-sm);
+  }
+  .btn-primary:hover:not(:disabled):not([aria-disabled='true']) {
+    background: var(--accent-strong);
+    box-shadow: var(--shadow-md);
+  }
+
+  .btn-secondary {
+    background: var(--surface);
+    color: var(--fg);
+    border-color: var(--border-strong);
+  }
+  .btn-secondary:hover:not(:disabled):not([aria-disabled='true']) {
+    border-color: var(--gold-strong);
+    background: var(--surface-2);
+  }
+
+  .btn-ghost {
+    color: var(--fg-muted);
+    padding-inline: 0.7em;
+  }
+  .btn-ghost:hover:not(:disabled):not([aria-disabled='true']) {
+    color: var(--fg);
+  }
+
+  .btn-sm {
+    font-size: 0.84rem;
+    padding: 0.55em 0.9em;
+  }
+  .btn-lg {
+    font-size: 1rem;
+    padding: 0.85em 1.4em;
+  }
+</style>

@@ -1,0 +1,33 @@
+---
+type Surface = 'base' | 'raised' | 'sunken';
+
+interface Props {
+  class?: string;
+  id?: string;
+  surface?: Surface;
+  as?: keyof HTMLElementTagNameMap;
+}
+
+const {
+  class: className = '',
+  id,
+  surface = 'base',
+  as: Tag = 'section',
+} = Astro.props;
+
+const surfaceClass: Record<Surface, string> = {
+  base: '',
+  raised: 'bg-surface',
+  sunken: 'bg-surface-2',
+};
+---
+
+<Tag id={id} class:list={['section-y', surfaceClass[surface as Surface], className]}>
+  <slot />
+</Tag>
+
+<style>
+  .section-y {
+    padding-block: var(--section-y);
+  }
+</style>

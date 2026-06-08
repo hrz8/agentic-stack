@@ -1,1 +1,82 @@
-@import "tailwindcss";
+@import 'tailwindcss';
+@import './tokens.css';
+
+/*
+ * Tailwind v4 theme aliases.
+ *
+ * The semantic tokens in tokens.css are the source of truth. This block
+ * re-exposes them under Tailwind's expected prefixes (`--color-*`,
+ * `--font-*`, `--radius-*`, `--shadow-*`) so utilities like `text-fg`,
+ * `bg-gold`, `font-display`, `rounded-lg`, `shadow-md` generate.
+ */
+@theme {
+  --color-bg: var(--bg);
+  --color-fg: var(--fg);
+  --color-fg-muted: var(--fg-muted);
+  --color-fg-faint: var(--fg-faint);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-surface-3: var(--surface-3);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+
+  --color-accent: var(--accent);
+  --color-accent-strong: var(--accent-strong);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-fg: var(--accent-fg);
+
+  --color-gold: var(--gold);
+  --color-gold-strong: var(--gold-strong);
+  --color-gold-soft: var(--gold-soft);
+  --color-gold-ink: var(--gold-ink);
+
+  --color-signal-live: var(--signal-live);
+  --color-signal-live-soft: var(--signal-live-soft);
+  --color-signal-soon: var(--signal-soon);
+  --color-signal-soon-soft: var(--signal-soon-soft);
+
+  --font-display: var(--font-display);
+  --font-body: var(--font-body);
+  --font-mono: var(--font-mono);
+
+  --radius-sm: var(--radius-sm);
+  --radius-md: var(--radius);
+  --radius-lg: var(--radius-lg);
+
+  --shadow-sm: var(--shadow-sm);
+  --shadow-md: var(--shadow-md);
+  --shadow-lg: var(--shadow-lg);
+}
+
+html {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+body {
+  min-height: 100vh;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-display);
+  letter-spacing: -0.02em;
+  color: var(--fg);
+}
+
+code, kbd, samp, pre {
+  font-family: var(--font-mono);
+}
+
+:focus-visible {
+  outline: none;
+  box-shadow: var(--ring);
+  border-radius: var(--radius-sm);
+}
+
+::selection {
+  background: var(--gold-soft);
+  color: var(--fg);
+}

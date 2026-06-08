@@ -1,0 +1,241 @@
+---
+import { PRODUCT_NAME, sandboxMailto } from '../../config/brand.js';
+import { resolveLocale, t } from '../../i18n/index.js';
+import { localizedPath } from '../../i18n/paths.js';
+import Button from '../ui/Button.astro';
+import LocaleSwitcher from '../ui/LocaleSwitcher.astro';
+import ThemeToggle from '../ui/ThemeToggle.astro';
+import Container from './Container.astro';
+
+const locale = resolveLocale(Astro.currentLocale);
+const home = localizedPath('/', locale);
+
+const businessLinks = [
+  { label: t('nav.business.verticals', locale), href: localizedPath('/verticals', locale) },
+  { label: t('nav.business.pricing', locale), href: localizedPath('/pricing', locale) },
+];
+
+const technicalLinks = [
+  { label: t('nav.technical.product', locale), href: localizedPath('/product', locale) },
+  { label: t('nav.technical.capabilities', locale), href: localizedPath('/capabilities/conversation-engine', locale) },
+  { label: t('nav.technical.tools', locale), href: localizedPath('/tools', locale) },
+];
+---
+
+<header class="nav-shell">
+  <Container>
+    <nav class="nav" aria-label="Primary">
+      <a href={home} class="brand" aria-label={`${PRODUCT_NAME} home`}>
+        <span class="brand-mark" aria-hidden="true">TW</span>
+        <span class="brand-word">{PRODUCT_NAME}</span>
+      </a>
+
+      <div class="nav-links">
+        <div class="nav-group">
+          <span class="nav-path-label">{t('nav.path.business', locale)}</span>
+          {businessLinks.map((link) => (
+            <a class="nav-link" href={link.href}>{link.label}</a>
+          ))}
+        </div>
+        <span class="nav-divider" aria-hidden="true"></span>
+        <div class="nav-group">
+          <span class="nav-path-label">{t('nav.path.technical', locale)}</span>
+          {technicalLinks.map((link) => (
+            <a class="nav-link" href={link.href}>{link.label}</a>
+          ))}
+        </div>
+      </div>
+
+      <div class="nav-actions">
+        <LocaleSwitcher />
+        <ThemeToggle />
+        <span class="nav-cta-wrap">
+          <Button variant="primary" size="sm" href={sandboxMailto()}>
+            {t('nav.cta.sandbox', locale)}
+          </Button>
+        </span>
+        <button
+          class="nav-toggle"
+          type="button"
+          aria-label={t('nav.menuToggle', locale)}
+          aria-expanded="false"
+          aria-controls="mobile-menu"
+        >
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <line x1="3" y1="6" x2="21" y2="6" />
+            <line x1="3" y1="12" x2="21" y2="12" />
+            <line x1="3" y1="18" x2="21" y2="18" />
+          </svg>
+        </button>
+      </div>
+    </nav>
+
+    <div id="mobile-menu" class="mobile-menu" hidden>
+      <div class="mobile-group">
+        <span class="nav-path-label">{t('nav.path.business', locale)}</span>
+        {businessLinks.map((link) => (
+          <a class="mobile-link" href={link.href}>{link.label}</a>
+        ))}
+      </div>
+      <div class="mobile-group">
+        <span class="nav-path-label">{t('nav.path.technical', locale)}</span>
+        {technicalLinks.map((link) => (
+          <a class="mobile-link" href={link.href}>{link.label}</a>
+        ))}
+      </div>
+      <Button variant="primary" size="md" href={sandboxMailto()}>
+        {t('nav.cta.sandbox', locale)}
+      </Button>
+    </div>
+  </Container>
+</header>
+
+<script>
+  const toggle = document.querySelector<HTMLButtonElement>('.nav-toggle');
+  const menu = document.querySelector<HTMLDivElement>('#mobile-menu');
+  if (toggle && menu) {
+    toggle.addEventListener('click', () => {
+      const open = toggle.getAttribute('aria-expanded') === 'true';
+      toggle.setAttribute('aria-expanded', String(!open));
+      menu.hidden = open;
+    });
+  }
+</script>
+
+<style>
+  .nav-shell {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    background: color-mix(in oklch, var(--bg) 88%, transparent);
+    backdrop-filter: saturate(1.4) blur(10px);
+    -webkit-backdrop-filter: saturate(1.4) blur(10px);
+    border-bottom: 1px solid var(--border);
+  }
+  .nav {
+    display: flex;
+    align-items: center;
+    gap: clamp(12px, 2vw, 24px);
+    height: 68px;
+  }
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--fg);
+    text-decoration: none;
+    font-family: var(--font-display);
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    flex-shrink: 0;
+  }
+  .brand-mark {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    background: var(--accent);
+    color: var(--accent-fg);
+    border-radius: var(--radius-sm);
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+  }
+  .nav-links {
+    display: none;
+    align-items: center;
+    gap: 2px;
+    margin-inline: auto;
+  }
+  .nav-group {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+  }
+  .nav-divider {
+    width: 1px;
+    height: 22px;
+    background: var(--border);
+    margin-inline: 12px;
+  }
+  .nav-link {
+    font-size: 0.9rem;
+    color: var(--fg-muted);
+    padding: 0.5em 0.7em;
+    border-radius: var(--radius-sm);
+    text-decoration: none;
+    transition:
+      color 0.18s ease,
+      background-color 0.18s ease;
+  }
+  .nav-link:hover {
+    color: var(--fg);
+    background: var(--surface-2);
+  }
+  .nav-path-label {
+    font-family: var(--font-mono);
+    font-size: 0.58rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--fg-faint);
+    padding-inline: 0.7em;
+    user-select: none;
+  }
+  .nav-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-left: auto;
+    flex-shrink: 0;
+  }
+  .nav-toggle {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--fg);
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+  }
+  .mobile-menu {
+    display: none;
+    flex-direction: column;
+    gap: 14px;
+    padding: 16px 0 24px;
+    border-top: 1px solid var(--border);
+  }
+  .mobile-menu:not([hidden]) {
+    display: flex;
+  }
+  .mobile-group {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .mobile-link {
+    color: var(--fg);
+    text-decoration: none;
+    font-size: 1rem;
+    padding: 8px 0;
+  }
+  @media (min-width: 800px) {
+    .nav-links {
+      display: flex;
+    }
+  }
+  @media (max-width: 520px) {
+    .nav-cta-wrap {
+      display: none;
+    }
+  }
+  @media (max-width: 800px) {
+    .nav-toggle {
+      display: inline-flex;
+    }
+  }
+</style>

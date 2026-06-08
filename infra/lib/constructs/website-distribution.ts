@@ -1,9 +1,13 @@
 import type { Stage } from '../config.js';
 
-import { CfnOutput, Duration, RemovalPolicy } from 'aws-cdk-lib';
+import { CfnOutput, Duration, Fn, RemovalPolicy } from 'aws-cdk-lib';
 import {
   CachePolicy,
+  Function as CloudFrontFunction,
   Distribution,
+  FunctionCode,
+  FunctionEventType,
+  FunctionRuntime,
   S3OriginAccessControl,
   Signing,
   ViewerProtocolPolicy,
@@ -42,6 +46,8 @@ export class WebsiteDistribution extends Construct {
       signing: Signing.SIGV4_ALWAYS,
     });
 
+    const functionAssociations = buildLocaleRedirectAssociations(this);
+
     this.distribution = new Distribution(this, 'Distribution', {
       defaultRootObject: 'index.html',
       defaultBehavior: {
@@ -50,6 +56,7 @@ export class WebsiteDistribution extends Construct {
         }),
         viewerProtocolPolicy: ViewerProtocolPolicy.REDIRECT_TO_HTTPS,
         cachePolicy: CachePolicy.CACHING_OPTIMIZED,
+        functionAssociations,
       },
       // Astro is multi-page static, not an SPA: a missing object should serve
       // the generated 404 page with a real 404 status, not rewrite to index.
@@ -90,4 +97,47 @@ export class WebsiteDistribution extends Construct {
   get url(): string {
     return `https://${this.distribution.distributionDomainName}`;
   }
+}
+
+// Auto-detect Accept-Language on `/` and 302 to `/ms/`
+function buildLocaleRedirectAssociations(scope: Construct) {
+  const code = Fn.sub(
+    `function handler(event) {
+  var request = event.request;
+  if (request.uri !== "/") return request;
+  if (request.cookies && request.cookies["\${COOKIE}"]) return request;
+  var al = request.headers["accept-language"];
+  if (!al || !al.value) return request;
+  var top = al.value.split(",")[0].toLowerCase().split(/[-;]/)[0];
+  if (top !== "\${TAG}") return request;
+  var qs = "";
+  var query = request.querystring;
+  if (query) {
+    var parts = [];
+    for (var k in query) {
+      if (Object.prototype.hasOwnProperty.call(query, k)) {
+        parts.push(encodeURIComponent(k) + "=" + encodeURIComponent(query[k].value));
+      }
+    }
+    if (parts.length) qs = "?" + parts.join("&");
+  }
+  return {
+    statusCode: 302,
+    statusDescription: "Found",
+    headers: {
+      "location": { value: "\${PREFIX}" + qs },
+      "vary": { value: "Accept-Language" },
+      "cache-control": { value: "no-store" }
+    }
+  };
+}`,
+    { COOKIE: 'tw_locale', PREFIX: '/ms/', TAG: 'ms' },
+  );
+
+  const fn = new CloudFrontFunction(scope, 'LocaleRedirectFunction', {
+    runtime: FunctionRuntime.JS_2_0,
+    code: FunctionCode.fromInline(code),
+  });
+
+  return [{ function: fn, eventType: FunctionEventType.VIEWER_REQUEST }];
 }

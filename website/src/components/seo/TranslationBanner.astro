@@ -1,0 +1,40 @@
+---
+interface Props {
+  show: boolean;
+  message?: string;
+}
+
+const { show, message = 'Translation missing — falling back to en-GB. Update the collection entry to remove this banner.' } = Astro.props;
+const isDev = import.meta.env.DEV;
+---
+
+{show && isDev && (
+  <div class="translation-banner" role="status" aria-live="polite">
+    <strong>⚠ Translation needs review</strong>
+    <span>{message}</span>
+  </div>
+)}
+
+<style>
+  .translation-banner {
+    position: sticky;
+    top: 0;
+    z-index: 60;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+    padding: 10px 16px;
+    background: var(--signal-soon, #f59e0b);
+    color: #1a1306;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    letter-spacing: 0.02em;
+    border-bottom: 1px solid color-mix(in oklch, #1a1306 30%, transparent);
+  }
+  .translation-banner strong {
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+  }
+</style>

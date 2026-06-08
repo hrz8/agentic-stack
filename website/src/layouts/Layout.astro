@@ -1,25 +1,59 @@
 ---
+import Hreflang from '../components/seo/Hreflang.astro';
+import { PRODUCT_DESCRIPTION } from '../config/brand.js';
+import { resolveLocale } from '../i18n/index.js';
+import { absoluteLocaleUrl } from '../i18n/paths.js';
 import '../styles/global.css';
 
 interface Props {
   title: string;
+  description?: string;
+  fallbackFromLocale?: 'en-GB';
 }
 
-const { title } = Astro.props;
+const { title, description = PRODUCT_DESCRIPTION, fallbackFromLocale } = Astro.props;
+
+const locale = resolveLocale(Astro.currentLocale);
+const origin = Astro.site?.origin ?? Astro.url.origin;
+const canonicalHref = fallbackFromLocale
+  ? absoluteLocaleUrl(Astro.url.pathname, fallbackFromLocale, origin)
+  : new URL(Astro.url.pathname, origin).toString();
 ---
 
 <!doctype html>
-<html lang="en-GB">
+<html lang={locale} data-theme="light">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width" />
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonicalHref} />
+    {fallbackFromLocale && <meta name="robots" content="noindex" />}
+    <Hreflang />
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
     <link rel="apple-touch-icon" sizes="180x180" href="/favicon-180x180.png" />
     <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192x192.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap"
+    />
     <meta name="generator" content={Astro.generator} />
     <title>{title}</title>
+    <script is:inline>
+      (function () {
+        try {
+          const stored = localStorage.getItem('theme');
+          if (stored === 'dark') {
+            document.documentElement.setAttribute('data-theme', 'dark');
+          }
+        } catch (_) {
+          /* localStorage disabled — stay on default light */
+        }
+      })();
+    </script>
   </head>
-  <body class="min-h-screen bg-white text-slate-900 antialiased">
+  <body class="bg-bg text-fg font-body min-h-screen antialiased">
     <slot />
   </body>
 </html>

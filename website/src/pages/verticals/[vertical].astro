@@ -1,0 +1,16 @@
+---
+import { getCollection } from 'astro:content';
+import VerticalPage from '../../components/templates/VerticalPage.astro';
+
+export async function getStaticPaths() {
+  const entries = await getCollection('verticals', (e) => e.id.startsWith('en-gb/'));
+  return entries.map((entry) => ({
+    params: { vertical: entry.data.slug },
+    props: { entry },
+  }));
+}
+
+const { entry } = Astro.props;
+---
+
+<VerticalPage entry={entry} />

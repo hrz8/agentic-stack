@@ -1,0 +1,86 @@
+/*
+ * Trinity Wizards — design tokens.
+ *
+ * Single source of truth for the visual identity. Two layers:
+ *   1. Semantic names below (--fg, --bg, --accent, --gold, --signal-*) match
+ *      what the design team wrote in their mocks.
+ *   2. `global.css` aliases these into Tailwind v4 `@theme {}` slots so
+ *      utilities like `text-fg`, `bg-gold`, `font-display` work as expected.
+ *
+ * Light is default at :root; dark is opt-in via [data-theme="dark"] on <html>.
+ */
+
+:root {
+  /* ---- Accent = Trinity Wizards ink (monochrome brand) ---- */
+  --accent: oklch(0.24 0.006 274);
+  --accent-strong: oklch(0.14 0.005 274);
+  --accent-soft: color-mix(in oklch, var(--accent) 9%, var(--surface));
+  --accent-fg: #ffffff;
+
+  /* ---- Signal colours (vertical / capability status) ---- */
+  --signal-live: oklch(0.6 0.13 155);
+  --signal-live-soft: oklch(0.95 0.05 155);
+  --signal-soon: oklch(0.72 0.12 75);
+  --signal-soon-soft: oklch(0.95 0.05 80);
+
+  /* ---- Trinity Wizards gold (brand secondary) ---- */
+  --gold: #ffb900;
+  --gold-strong: #eaa600;
+  --gold-soft: color-mix(in srgb, var(--gold) 16%, var(--surface));
+  /* AA-safe deep gold for small text on white */
+  --gold-ink: oklch(0.56 0.12 72);
+
+  /* ---- Neutral foundation (light) ---- */
+  --bg: oklch(0.99 0.003 255);
+  --surface: oklch(1 0 0);
+  --surface-2: oklch(0.975 0.004 255);
+  --surface-3: oklch(0.955 0.005 255);
+  --border: oklch(0.91 0.006 255);
+  --border-strong: oklch(0.84 0.008 255);
+  --fg: oklch(0.23 0.02 268);
+  --fg-muted: oklch(0.5 0.016 268);
+  --fg-faint: oklch(0.62 0.012 268);
+
+  /* ---- Type ---- */
+  --font-display: 'Space Grotesk', system-ui, sans-serif;
+  --font-body: 'IBM Plex Sans', system-ui, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+
+  /* ---- Radius ---- */
+  --radius: 12px;
+  --radius-sm: calc(var(--radius) * 0.5);
+  --radius-lg: calc(var(--radius) * 1.5);
+
+  /* ---- Spacing rhythm ---- */
+  --gutter: clamp(20px, 5vw, 80px);
+  --section-y: clamp(64px, 9vw, 128px);
+  --maxw: 1240px;
+
+  /* ---- Shadows ---- */
+  --shadow-sm: 0 1px 2px oklch(0.2 0.02 268 / 0.06), 0 1px 1px oklch(0.2 0.02 268 / 0.04);
+  --shadow-md: 0 4px 12px oklch(0.2 0.02 268 / 0.07), 0 1px 3px oklch(0.2 0.02 268 / 0.05);
+  --shadow-lg: 0 18px 40px oklch(0.2 0.02 268 / 0.1), 0 4px 12px oklch(0.2 0.02 268 / 0.06);
+  --ring: 0 0 0 3px var(--accent-soft);
+}
+
+[data-theme='dark'] {
+  --gold-soft: color-mix(in srgb, var(--gold) 24%, var(--surface));
+  --gold-ink: var(--gold);
+  --accent-soft: color-mix(in oklch, var(--accent) 26%, var(--surface));
+  --signal-live-soft: oklch(0.28 0.05 155);
+  --signal-soon-soft: oklch(0.3 0.05 80);
+
+  --bg: oklch(0.17 0.013 268);
+  --surface: oklch(0.205 0.015 268);
+  --surface-2: oklch(0.235 0.017 268);
+  --surface-3: oklch(0.26 0.018 268);
+  --border: oklch(0.31 0.018 268);
+  --border-strong: oklch(0.4 0.02 268);
+  --fg: oklch(0.96 0.004 255);
+  --fg-muted: oklch(0.74 0.013 268);
+  --fg-faint: oklch(0.6 0.012 268);
+
+  --shadow-sm: 0 1px 2px oklch(0 0 0 / 0.4);
+  --shadow-md: 0 6px 16px oklch(0 0 0 / 0.45);
+  --shadow-lg: 0 24px 50px oklch(0 0 0 / 0.55);
+}

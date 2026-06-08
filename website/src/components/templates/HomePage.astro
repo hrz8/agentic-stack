@@ -1,0 +1,114 @@
+---
+import { PRODUCT_NAME, PRODUCT_TAGLINE, demoMailto, sandboxMailto } from '../../config/brand.js';
+import { resolveLocale, t } from '../../i18n/index.js';
+import Layout from '../../layouts/Layout.astro';
+import Container from '../blocks/Container.astro';
+import Footer from '../blocks/Footer.astro';
+import Hero from '../blocks/Hero.astro';
+import Nav from '../blocks/Nav.astro';
+import Section from '../blocks/Section.astro';
+import Button from '../ui/Button.astro';
+
+const locale = resolveLocale(Astro.currentLocale);
+---
+
+<Layout title={`${PRODUCT_NAME} — ${PRODUCT_TAGLINE}`}>
+  <Nav />
+
+  <main>
+    <Hero eyebrow={t('hero.eyebrow', locale)}>
+      <h1
+        slot="headline"
+        class="text-fg font-display"
+        style="font-size: clamp(2.5rem, 5.4vw, 4.3rem); line-height: 1.05; letter-spacing: -0.035em;"
+      >
+        {t('hero.headline', locale)}
+      </h1>
+      <p
+        slot="subheadline"
+        class="text-fg-muted max-w-xl"
+        style="font-size: clamp(1.05rem, 1.5vw, 1.22rem); line-height: 1.6;"
+      >
+        {t('hero.subheadline', locale)}
+      </p>
+      <Fragment slot="cta">
+        <Button variant="primary" size="lg" href={sandboxMailto()}>
+          {t('cta.sandbox', locale)}
+        </Button>
+        <Button variant="secondary" size="lg" href={demoMailto()}>
+          {t('cta.demo', locale)}
+        </Button>
+      </Fragment>
+    </Hero>
+
+    <Section surface="raised">
+      <Container>
+        <div class="placeholder">
+          <span class="eyebrow">{t('homepage.placeholder.eyebrow', locale)}</span>
+          <h2>{t('homepage.placeholder.heading', locale)}</h2>
+          <p>{t('homepage.placeholder.body', locale)}</p>
+        </div>
+      </Container>
+    </Section>
+
+    <Section surface="sunken">
+      <Container>
+        <div class="closing-cta">
+          <h2>{t('cta.sectionHeading', locale)}</h2>
+          <div class="closing-cta-row">
+            <Button variant="primary" size="lg" href={sandboxMailto()}>
+              {t('cta.sandbox', locale)}
+            </Button>
+            <Button variant="secondary" size="lg" href={demoMailto()}>
+              {t('cta.demo', locale)}
+            </Button>
+          </div>
+        </div>
+      </Container>
+    </Section>
+  </main>
+
+  <Footer />
+</Layout>
+
+<style>
+  .placeholder {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    max-width: 60ch;
+  }
+  .placeholder .eyebrow {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--gold-ink, var(--fg-faint));
+  }
+  .placeholder h2 {
+    font-size: clamp(1.6rem, 3vw, 2.3rem);
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+  }
+  .placeholder p {
+    color: var(--fg-muted);
+    font-size: clamp(0.98rem, 1.3vw, 1.08rem);
+    line-height: 1.65;
+  }
+  .closing-cta {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    align-items: flex-start;
+  }
+  .closing-cta h2 {
+    font-size: clamp(1.9rem, 3.6vw, 2.9rem);
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+  }
+  .closing-cta-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+</style>

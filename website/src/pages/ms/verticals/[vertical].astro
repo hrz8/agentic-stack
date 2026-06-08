@@ -1,0 +1,28 @@
+---
+import { getCollection } from 'astro:content';
+import VerticalPage from '../../../components/templates/VerticalPage.astro';
+
+export async function getStaticPaths() {
+  const enEntries = await getCollection('verticals', (e) => e.id.startsWith('en-gb/'));
+  const msEntries = await getCollection('verticals', (e) => e.id.startsWith('ms-my/'));
+  const msBySlug = new Map(msEntries.map((e) => [e.data.slug, e]));
+
+  return enEntries.map((enEntry) => {
+    const msEntry = msBySlug.get(enEntry.data.slug);
+    if (msEntry) {
+      return {
+        params: { vertical: enEntry.data.slug },
+        props: { entry: msEntry, fallbackFromLocale: undefined },
+      };
+    }
+    return {
+      params: { vertical: enEntry.data.slug },
+      props: { entry: enEntry, fallbackFromLocale: 'en-GB' as const },
+    };
+  });
+}
+
+const { entry, fallbackFromLocale } = Astro.props;
+---
+
+<VerticalPage entry={entry} fallbackFromLocale={fallbackFromLocale} />

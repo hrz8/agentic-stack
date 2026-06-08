@@ -1,0 +1,177 @@
+---
+import type { CollectionEntry } from 'astro:content';
+
+import Container from '../blocks/Container.astro';
+import Footer from '../blocks/Footer.astro';
+import Hero from '../blocks/Hero.astro';
+import Nav from '../blocks/Nav.astro';
+import Section from '../blocks/Section.astro';
+import Badge from '../ui/Badge.astro';
+import Button from '../ui/Button.astro';
+import Layout from '../../layouts/Layout.astro';
+import { resolveLocale, t } from '../../i18n/index.js';
+import { CONTACT_EMAIL_SANDBOX, CONTACT_SUBJECT_SANDBOX, PRODUCT_NAME } from '../../config/brand.js';
+import { render } from 'astro:content';
+import TranslationBanner from '../seo/TranslationBanner.astro';
+
+interface Props {
+  entry: CollectionEntry<'verticals'>;
+  fallbackFromLocale?: 'en-GB';
+}
+
+const { entry, fallbackFromLocale } = Astro.props;
+const { Content } = await render(entry);
+const locale = resolveLocale(Astro.currentLocale);
+
+const channelLabels: Record<string, string> = {
+  'web-embed': 'Web Embed',
+  flutter: 'Flutter',
+  ios: 'iOS',
+  android: 'Android',
+};
+---
+
+<Layout
+  title={`${entry.data.name} — ${PRODUCT_NAME}`}
+  description={entry.data.summary}
+  fallbackFromLocale={fallbackFromLocale}
+>
+  <TranslationBanner show={entry.data.needsHumanReview || Boolean(fallbackFromLocale)} />
+  <Nav />
+
+  <main>
+    <Hero eyebrow={`${t('verticals.detail.builtFor', locale)} ${entry.data.name.toLowerCase()}`}>
+      <h1
+        slot="headline"
+        class="text-fg font-display"
+        style="font-size: clamp(2.2rem, 4.4vw, 3.6rem); line-height: 1.05; letter-spacing: -0.03em;"
+      >
+        {entry.data.headline}
+      </h1>
+      <p
+        slot="subheadline"
+        class="text-fg-muted max-w-xl"
+        style="font-size: clamp(1rem, 1.4vw, 1.15rem); line-height: 1.6;"
+      >
+        {entry.data.summary}
+      </p>
+      <Fragment slot="cta">
+        <Badge variant={entry.data.status === 'live' ? 'live' : 'soon'}>
+          {entry.data.status === 'live' ? 'Live' : 'Coming soon'}
+        </Badge>
+        <Button
+          variant="primary"
+          size="lg"
+          href={`mailto:${CONTACT_EMAIL_SANDBOX}?subject=${encodeURIComponent(`${CONTACT_SUBJECT_SANDBOX} — ${entry.data.name}`)}`}
+        >
+          {t('cta.sandbox', locale)}
+        </Button>
+      </Fragment>
+    </Hero>
+
+    <Section>
+      <Container>
+        <article class="vertical-body">
+          <Content />
+        </article>
+      </Container>
+    </Section>
+
+    <Section surface="raised">
+      <Container>
+        <div class="meta-grid">
+          <div>
+            <h3 class="meta-heading">{t('verticals.detail.channels', locale)}</h3>
+            <ul class="meta-list">
+              {entry.data.channels.map((c) => (
+                <li>{channelLabels[c] ?? c}</li>
+              ))}
+            </ul>
+            <p class="meta-note">{t('verticals.detail.mvpNote', locale)}</p>
+          </div>
+          <div>
+            <h3 class="meta-heading">{t('verticals.detail.toolHighlights', locale)}</h3>
+            <ul class="meta-list">
+              {entry.data.toolHighlights.map((slug) => (
+                <li><code>{slug}</code></li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </Container>
+    </Section>
+  </main>
+
+  <Footer />
+</Layout>
+
+<style>
+  .vertical-body {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    max-width: 68ch;
+    color: var(--fg-muted);
+    font-size: 1.02rem;
+    line-height: 1.7;
+  }
+  .vertical-body :global(h2) {
+    color: var(--fg);
+    font-family: var(--font-display);
+    font-size: clamp(1.4rem, 2.3vw, 1.9rem);
+    line-height: 1.15;
+    letter-spacing: -0.015em;
+    margin-top: 24px;
+  }
+  .vertical-body :global(h3) {
+    color: var(--fg);
+    font-family: var(--font-display);
+    font-size: 1.2rem;
+    margin-top: 16px;
+  }
+  .vertical-body :global(ul) {
+    padding-left: 1.4em;
+  }
+  .vertical-body :global(li) {
+    margin-bottom: 6px;
+  }
+  .meta-grid {
+    display: grid;
+    gap: 32px;
+    grid-template-columns: 1fr;
+  }
+  @media (min-width: 720px) {
+    .meta-grid {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  .meta-heading {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--fg-faint);
+    margin-bottom: 14px;
+  }
+  .meta-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    color: var(--fg);
+    font-size: 0.98rem;
+  }
+  .meta-list code {
+    font-family: var(--font-mono);
+    font-size: 0.84rem;
+    color: var(--fg-muted);
+  }
+  .meta-note {
+    margin-top: 16px;
+    color: var(--fg-faint);
+    font-size: 0.86rem;
+    font-style: italic;
+  }
+</style>

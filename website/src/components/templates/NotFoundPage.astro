@@ -1,0 +1,35 @@
+---
+import { PRODUCT_NAME } from '../../config/brand.js';
+import { resolveLocale } from '../../i18n/index.js';
+import { localizedPath } from '../../i18n/paths.js';
+import Layout from '../../layouts/Layout.astro';
+
+const locale = resolveLocale(Astro.currentLocale);
+const home = localizedPath('/', locale);
+const messages: Record<string, { heading: string; body: string; cta: string }> = {
+  'en-GB': {
+    heading: 'Page not found',
+    body: "The page you were looking for doesn't exist.",
+    cta: 'Go home',
+  },
+  'ms-MY': {
+    heading: 'Halaman tidak ditemui',
+    body: 'Halaman yang anda cari tidak wujud.',
+    cta: 'Ke laman utama',
+  },
+};
+const m = messages[locale];
+---
+
+<Layout title={`${m.heading} — ${PRODUCT_NAME}`}>
+  <main class="mx-auto flex min-h-screen max-w-3xl flex-col justify-center px-6 py-24">
+    <p class="mb-4 text-sm font-semibold uppercase tracking-widest text-fg-faint">404</p>
+    <h1 class="mb-6 text-5xl font-bold tracking-tight text-fg sm:text-6xl">
+      {m.heading}
+    </h1>
+    <p class="text-xl text-fg-muted">
+      {m.body}{' '}
+      <a href={home} class="underline underline-offset-4 hover:text-fg">{m.cta}</a>.
+    </p>
+  </main>
+</Layout>

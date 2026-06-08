@@ -1,0 +1,47 @@
+---
+type Variant = 'default' | 'live' | 'soon' | 'gold';
+
+interface Props {
+  variant?: Variant;
+  class?: string;
+}
+
+const { variant = 'default', class: className = '' } = Astro.props;
+---
+
+<span class:list={['badge', `badge-${variant}`, className]}>
+  <slot />
+</span>
+
+<style>
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45em;
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 0.3em 0.6em;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    color: var(--fg-muted);
+    background: var(--surface);
+  }
+  .badge-live {
+    color: var(--signal-live);
+    background: var(--signal-live-soft);
+    border-color: transparent;
+  }
+  .badge-soon {
+    color: var(--signal-soon);
+    background: var(--signal-soon-soft);
+    border-color: transparent;
+  }
+  .badge-gold {
+    color: var(--gold-ink);
+    background: var(--gold-soft);
+    border-color: transparent;
+  }
+</style>
